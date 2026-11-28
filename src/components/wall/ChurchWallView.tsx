@@ -1004,11 +1004,11 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
           </div>
 
           {/* Profile Identity Section */}
-          <div className="px-5 sm:px-8 pb-6 pt-0 relative">
-            <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 -mt-16 sm:-mt-20 mb-5 text-center sm:text-left">
+          <div className="px-4 sm:px-7 pb-5 pt-0 relative">
+            <div className="flex flex-col lg:flex-row items-center lg:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-4 text-center sm:text-left">
               {/* Avatar + Basic Names */}
-              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4">
-                <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-[#14161a] border-4 border-[#14161a] ring-2 ring-[#c5a059]/60 shadow-2xl flex items-center justify-center text-[#c5a059] shrink-0 overflow-hidden relative group">
+              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 min-w-0 w-full lg:w-auto lg:flex-1">
+                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#14161a] border-4 border-[#14161a] ring-2 ring-[#c5a059]/60 shadow-2xl flex items-center justify-center text-[#c5a059] shrink-0 overflow-hidden relative group">
                   <img
                     src={getChurchAvatar(church.name, church.slug, church.profileConfig?.avatarUrl)}
                     alt={church.name}
@@ -1026,18 +1026,16 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                   )}
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-100">
-                      {church.name}
-                    </h1>
+                <div className="space-y-1 min-w-0 pb-0.5">
+                  <h1 className="font-serif text-xl sm:text-2xl md:text-[26px] font-bold text-stone-100 leading-snug">
+                    <span>{church.name}</span>
                     <span
-                      className="text-[#c5a059] text-sm"
+                      className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#c5a059]/15 border border-[#c5a059]/40 text-[#c5a059] align-middle ml-2 -mt-0.5"
                       title="Trang thông tin đã xác thực"
                     >
-                      ✓
+                      <Check className="w-2.5 h-2.5 stroke-[2.75]" />
                     </span>
-                  </div>
+                  </h1>
 
                   <p className="text-xs sm:text-sm text-[#c5a059] font-serif font-medium">
                     {church.denomination || "Hội Thánh Tin Lành Việt Nam"}
@@ -1047,76 +1045,84 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                     href={getChurchGoogleMapsUrl(church.address, church.name, church.profileConfig?.googleMapUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-stone-400 hover:text-gold-300 flex items-center justify-center sm:justify-start gap-1 transition-colors group cursor-pointer"
+                    className="text-xs text-stone-400 hover:text-gold-300 inline-flex items-center justify-center sm:justify-start gap-1 transition-colors group cursor-pointer max-w-full"
                     title="Mở vị trí và chỉ đường trên Google Maps"
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#c5a059] shrink-0 group-hover:scale-110 transition-transform" />
-                    <span className="group-hover:underline underline-offset-2">{church.address || "Việt Nam"}</span>
+                    <span className="truncate group-hover:underline underline-offset-2">{church.address || "Việt Nam"}</span>
                     <ExternalLink className="w-3 h-3 text-stone-500 group-hover:text-gold-400 opacity-60 group-hover:opacity-100 shrink-0" />
                   </a>
                 </div>
               </div>
 
-              {/* Top Quick Actions */}
-              <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+              {/* Top Quick Actions — uniform h-9 toolbar, single-line labels */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center sm:justify-start lg:justify-end gap-2 w-full lg:w-auto shrink-0 pb-0.5">
                 <button
                   onClick={onGoToSanctuary}
-                  className={`w-full sm:w-auto px-4 py-2.5 rounded-xl font-serif font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer ${isLive
-                    ? "bg-red-600 hover:bg-red-500 text-white animate-pulse"
-                    : "bg-[#c5a059] hover:bg-[#d6b068] text-stone-950"
-                    }`}
+                  className={`h-9 px-3.5 rounded-lg font-serif font-bold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-colors cursor-pointer ${
+                    isLive
+                      ? "bg-red-600 hover:bg-red-500 text-white animate-pulse"
+                      : "bg-[#c5a059] hover:bg-[#d6b068] text-stone-950"
+                  }`}
                 >
-                  <Radio className="w-4 h-4 shrink-0" />
-                  <span>{isLive ? "Xem Trực Tiếp (Live)" : "Phòng Thờ Phượng"}</span>
+                  <Radio className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isLive ? "Xem Trực Tiếp" : "Phòng Thờ Phượng"}</span>
                 </button>
 
-                <div className={`grid ${isBankingConfigured(church.bankingConfig) ? "grid-cols-3" : "grid-cols-2"} sm:flex items-center gap-2 w-full sm:w-auto`}>
+                <div
+                  className={`grid ${
+                    isBankingConfigured(church.bankingConfig) ? "grid-cols-3" : "grid-cols-2"
+                  } sm:flex items-center gap-1.5`}
+                >
                   <button
                     onClick={() => openModal("prayer")}
-                    className="px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-stone-850 hover:bg-stone-800 text-stone-200 border border-stone-700 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-9 px-3 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 hover:border-stone-600 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                   >
-                    <HeartHandshake className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                    <HeartHandshake className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                     <span>Cầu Nguyện</span>
                   </button>
 
                   {isBankingConfigured(church.bankingConfig) && (
-                  <button
-                    onClick={() => openModal("giving")}
-                    className="px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-stone-850 hover:bg-stone-800 text-stone-200 border border-stone-700 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <CreditCard className="w-3.5 h-3.5 text-[#c5a059] shrink-0" />
-                    <span>Dâng Hiến</span>
-                  </button>
+                    <button
+                      onClick={() => openModal("giving")}
+                      className="h-9 px-3 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 hover:border-stone-600 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
+                    >
+                      <CreditCard className="w-3.5 h-3.5 text-[#c5a059] shrink-0" />
+                      <span>Dâng Hiến</span>
+                    </button>
                   )}
 
                   <button
                     onClick={copyPageLink}
-                    className="px-2.5 sm:px-3 py-2.5 rounded-xl bg-stone-850 hover:bg-stone-800 text-stone-300 border border-stone-700 text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="h-9 px-3 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-700/80 hover:border-stone-600 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                     title="Sao chép liên kết trang Hội Thánh"
                   >
                     {copiedLink ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        <span className="text-emerald-300 text-[11px] sm:hidden">Đã chép</span>
+                        <span className="text-emerald-300">Đã chép</span>
                       </>
                     ) : (
                       <>
-                        <Share2 className="w-3.5 h-3.5 shrink-0" />
-                        <span className="text-stone-300 text-[11px] sm:hidden">Chia sẻ</span>
+                        <Share2 className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                        <span>Chia sẻ</span>
                       </>
                     )}
                   </button>
                 </div>
 
                 {isAuthorizedAdmin && (
-                  <button
-                    onClick={openProfileModal}
-                    className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-gold-400/20 hover:bg-gold-400/30 text-gold-300 border border-gold-400/50 text-xs font-serif font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    title="Chỉnh sửa toàn bộ thông tin Tường Hội Thánh"
-                  >
-                    <Settings className="w-4 h-4 text-gold-400" />
-                    <span>Sửa Thông Tin</span>
-                  </button>
+                  <>
+                    <span className="hidden sm:block h-5 w-px bg-stone-800 mx-0.5" aria-hidden="true" />
+                    <button
+                      onClick={openProfileModal}
+                      className="h-9 px-3 rounded-lg bg-[#c5a059]/10 hover:bg-[#c5a059]/20 text-[#e2c27d] border border-[#c5a059]/35 hover:border-[#c5a059]/60 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
+                      title="Chỉnh sửa toàn bộ thông tin Tường Hội Thánh"
+                    >
+                      <Settings className="w-3.5 h-3.5 text-[#c5a059] shrink-0" />
+                      <span>Sửa Thông Tin</span>
+                    </button>
+                  </>
                 )}
               </div>
             </div>
