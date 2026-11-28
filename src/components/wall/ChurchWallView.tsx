@@ -1005,10 +1005,10 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
           {/* Profile Identity Section */}
           <div className="px-4 sm:px-7 pb-5 pt-0 relative">
-            <div className="flex flex-col lg:flex-row items-center lg:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-4 text-center sm:text-left">
+            <div className="flex flex-col lg:flex-row items-center lg:items-center justify-between gap-4 pt-3 sm:pt-3.5 mb-4 text-center sm:text-left">
               {/* Avatar + Basic Names */}
-              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 min-w-0 w-full lg:w-auto lg:flex-1">
-                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-sanctuary-950 border-4 border-sanctuary-950 ring-2 ring-[#c5a059]/60 shadow-2xl flex items-center justify-center text-[#c5a059] shrink-0 overflow-hidden relative group">
+              <div className="flex flex-col sm:flex-row items-center gap-4 min-w-0 w-full lg:w-auto lg:flex-1">
+                <div className="-mt-16 sm:-mt-20 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-sanctuary-950 border-4 border-sanctuary-950 ring-2 ring-[#c5a059]/60 shadow-2xl flex items-center justify-center text-[#c5a059] shrink-0 overflow-hidden relative group">
                   <img
                     src={getChurchAvatar(church.name, church.slug, church.profileConfig?.avatarUrl)}
                     alt={church.name}

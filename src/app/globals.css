@@ -35,7 +35,7 @@ html.light {
 
   /* Sanctuary scale (Light: pure crisp white cards on clean alabaster canvas) */
   --s-950: 255 255 255; /* #ffffff — pure white cards, headers, modals, sidebars */
-  --s-900: 247 248 250; /* #f7f8fa — clean soft-white page canvas */
+  --s-900: 246 247 249; /* #f6f7f9 — clean soft-white page canvas */
   --s-850: 241 243 247; /* #f1f3f7 — subtle wells, inputs, secondary pills */
   --s-800: 229 232 238; /* #e5e8ee — hover state on secondary controls */
   --s-750: 226 230 236; /* #e2e6ec — hairline borders */
@@ -79,6 +79,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Hide scrollbars cleanly where .no-scrollbar is used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Custom dignified scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -116,27 +125,31 @@ body {
 
 /* ==========================================================================
    2. CLEAN ARCHITECTURAL WHITE LIGHT MODE ADAPTATIONS
-      (Maps legacy hardcoded dark hex & stone-9xx classes outside [data-keep-dark])
+      (Maps legacy hardcoded dark hex, alpha & stone-9xx classes outside [data-keep-dark])
    ========================================================================== */
 
-/* 2.1 Page canvases (#07090d, #0f1115, #090b10, #06080c, #0a0d13, #070a10) */
+/* 2.1 Page canvases & subtle container backgrounds */
 html.light :is(
   .bg-\[\#07090d\],
   .bg-\[\#0f1115\],
+  .bg-\[\#0f1115\]\/50,
   .bg-\[\#090b10\],
   .bg-\[\#06080c\],
   .bg-\[\#0a0d13\],
   .bg-\[\#070a10\]
 ):not([data-keep-dark], [data-keep-dark] *) {
-  background-color: #f7f8fa;
+  background-color: #f6f7f9;
 }
 
-/* 2.2 Pure white cards, headers, modals & panels */
+/* 2.2 Pure white cards, headers, bottom nav, modals & panels (including /alpha variants) */
 html.light :is(
   .bg-\[\#14161a\],
   .bg-\[\#14161a\]\/95,
   .bg-\[\#0b0e14\]\/95,
+  .bg-\[\#0a0d13\]\/95,
+  .bg-\[\#0b1018\]\/95,
   .bg-\[\#0e131d\],
+  .bg-\[\#0d121c\]\/90,
   .bg-\[\#14171e\]\/95,
   .bg-\[\#111317\],
   .bg-\[\#101217\],
@@ -149,27 +162,36 @@ html.light :is(
   .bg-\[\#121722\],
   .bg-\[\#121826\],
   .bg-\[\#14161f\],
+  .bg-\[\#131519\],
   .bg-stone-950,
-  .bg-stone-950\/95
+  .bg-stone-950\/95,
+  .bg-stone-950\/90,
+  .bg-stone-950\/80,
+  .bg-stone-950\/70,
+  .bg-stone-950\/60
 ):not([data-keep-dark], [data-keep-dark] *) {
   background-color: #ffffff;
 }
 
-/* 2.3 Subtle light wells, inputs, secondary pills & dropdown rows */
+/* 2.3 Subtle light wells, inputs, muted/completed rows & secondary pills */
 html.light :is(
+  .bg-\[\#14161a\]\/60,
   .bg-\[\#131926\],
   .bg-\[\#121824\],
+  .bg-\[\#121824\]\/80,
   .bg-\[\#0f1420\],
   .bg-\[\#0b1018\],
-  .bg-\[\#131519\],
   .bg-\[\#161c28\],
   .bg-\[\#1c1f26\],
   .bg-stone-900,
   .bg-stone-900\/90,
   .bg-stone-900\/80,
+  .bg-stone-900\/70,
   .bg-stone-900\/60,
+  .bg-stone-900\/50,
   .bg-stone-900\/40,
-  .bg-stone-850
+  .bg-stone-850,
+  .bg-stone-850\/60
 ):not([data-keep-dark], [data-keep-dark] *) {
   background-color: #f3f4f6;
 }
@@ -177,24 +199,32 @@ html.light :is(
 html.light :is(
   .bg-stone-800,
   .bg-stone-800\/80,
+  .bg-stone-800\/70,
   .bg-stone-800\/60,
+  .hover\:bg-stone-900:hover,
+  .hover\:bg-stone-900\/50:hover,
+  .hover\:bg-stone-900\/40:hover,
   .hover\:bg-stone-850:hover,
+  .hover\:bg-stone-850\/60:hover,
   .hover\:bg-stone-800:hover,
   .hover\:bg-stone-800\/70:hover,
   .hover\:bg-stone-800\/60:hover,
-  .hover\:bg-stone-750:hover
+  .hover\:bg-stone-750:hover,
+  .hover\:bg-stone-700:hover
 ):not([data-keep-dark], [data-keep-dark] *) {
   background-color: #e5e7eb;
 }
 
-/* 2.4 Dark gradient cards -> clean white / soft-tinted cards */
+/* 2.4 Dark gradient cards & banners -> clean white / soft pastel cards */
 html.light :is(
+  .from-\[\#1c1f26\],
   .from-\[\#121622\],
   .from-\[\#141926\],
   .from-\[\#161c2b\],
   .from-\[\#12151c\],
   .from-\[\#06080d\],
   .from-\[\#1e2430\],
+  .from-stone-950,
   .from-sanctuary-900
 ):not([data-keep-dark], [data-keep-dark] *) {
   --tw-gradient-from: #ffffff var(--tw-gradient-from-position);
@@ -208,13 +238,15 @@ html.light :is(
   .via-\[\#0f121a\],
   .via-\[\#161a24\],
   .via-\[\#090d14\],
+  .via-stone-950\/30,
   .via-stone-900
 ):not([data-keep-dark], [data-keep-dark] *) {
-  --tw-gradient-to: rgb(248 250 252 / 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), #f8fafc var(--tw-gradient-via-position), var(--tw-gradient-to);
+  --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #ffffff var(--tw-gradient-via-position), var(--tw-gradient-to);
 }
 
 html.light :is(
+  .to-\[\#14161a\],
   .to-\[\#0d1017\],
   .to-\[\#0c0f17\],
   .to-\[\#0b0e16\],
@@ -225,10 +257,89 @@ html.light :is(
   .to-\[\#040608\],
   .to-stone-900
 ):not([data-keep-dark], [data-keep-dark] *) {
-  --tw-gradient-to: #f3f5f8 var(--tw-gradient-to-position);
+  --tw-gradient-to: #f9fafb var(--tw-gradient-to-position);
 }
 
-/* 2.5 Clean hairline borders (replaces white/opacity & dark stone borders) */
+/* Warm cream gradient for Admin Ribbon & active highlights */
+html.light .from-amber-950\/90:not([data-keep-dark], [data-keep-dark] *) {
+  --tw-gradient-from: #fdf8ee var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(253 248 238 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.light .to-amber-950\/90:not([data-keep-dark], [data-keep-dark] *) {
+  --tw-gradient-to: #fdf8ee var(--tw-gradient-to-position);
+}
+
+/* Soft rose gradient for Live On-Air banners & active live cards */
+html.light :is(.from-red-950, .from-red-950\/60, .from-red-950\/40):not([data-keep-dark], [data-keep-dark] *) {
+  --tw-gradient-from: #fef2f2 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(254 242 242 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.light .to-red-950:not([data-keep-dark], [data-keep-dark] *) {
+  --tw-gradient-to: #fef2f2 var(--tw-gradient-to-position);
+}
+
+/* 2.5 Semantic status badges & pastel pills (Emerald, Amber, Red, Blue) */
+html.light :is(
+  .bg-emerald-950,
+  .bg-emerald-950\/90,
+  .bg-emerald-950\/80,
+  .bg-emerald-950\/50,
+  .bg-emerald-900,
+  .bg-emerald-850
+):not([data-keep-dark], [data-keep-dark] *) {
+  background-color: #ecfdf5;
+}
+html.light .hover\:bg-emerald-850:hover:not([data-keep-dark], [data-keep-dark] *) {
+  background-color: #d1fae5;
+}
+html.light :is(.border-emerald-800, .border-emerald-700):not([data-keep-dark], [data-keep-dark] *) {
+  border-color: #6ee7b7;
+}
+
+html.light :is(
+  .bg-amber-950,
+  .bg-amber-950\/60,
+  .bg-amber-950\/50,
+  .bg-amber-950\/30,
+  .bg-amber-950\/20
+):not([data-keep-dark], [data-keep-dark] *) {
+  background-color: #fffbeb;
+}
+html.light .border-amber-800:not([data-keep-dark], [data-keep-dark] *) {
+  border-color: #fcd34d;
+}
+
+html.light :is(
+  .bg-red-950,
+  .bg-red-950\/80,
+  .bg-red-950\/70,
+  .bg-red-950\/60,
+  .bg-red-950\/40,
+  .bg-red-950\/30,
+  .bg-red-950\/20,
+  .bg-red-900,
+  .bg-red-900\/80,
+  .bg-red-900\/60
+):not([data-keep-dark], [data-keep-dark] *) {
+  background-color: #fef2f2;
+}
+html.light .hover\:bg-red-950\/40:hover:not([data-keep-dark], [data-keep-dark] *) {
+  background-color: #fee2e2;
+}
+html.light .border-red-800:not([data-keep-dark], [data-keep-dark] *) {
+  border-color: #fca5a5;
+}
+
+html.light .bg-blue-950:not([data-keep-dark], [data-keep-dark] *) {
+  background-color: #eff6ff;
+}
+html.light .border-blue-800:not([data-keep-dark], [data-keep-dark] *) {
+  border-color: #93c5fd;
+}
+
+/* 2.6 Clean hairline borders & list dividers */
 html.light :is(
   .border-white\/\[0\.04\],
   .border-white\/\[0\.05\],
@@ -239,21 +350,40 @@ html.light :is(
   .border-white\/15,
   .border-white\/20,
   .border-stone-800,
-  .border-stone-800\/80
+  .border-stone-800\/90,
+  .border-stone-800\/80,
+  .border-stone-800\/70,
+  .border-stone-800\/60
 ):not([data-keep-dark], [data-keep-dark] *) {
   border-color: #e5e7eb;
 }
 
 html.light :is(
+  .divide-stone-800 > :not([hidden]) ~ :not([hidden]),
+  .divide-stone-800\/80 > :not([hidden]) ~ :not([hidden]),
+  .divide-stone-800\/40 > :not([hidden]) ~ :not([hidden]),
+  .divide-white\/\[0\.05\] > :not([hidden]) ~ :not([hidden]),
+  .divide-white\/\[0\.04\] > :not([hidden]) ~ :not([hidden])
+) {
+  border-color: #e5e7eb;
+}
+
+html.light :is(.bg-white\/\[0\.06\], .bg-white\/\[0\.08\], .bg-white\/5, .bg-white\/10):not([data-keep-dark], [data-keep-dark] *) {
+  background-color: #e5e7eb;
+}
+
+html.light :is(
   .border-stone-700,
   .border-stone-700\/80,
+  .border-stone-700\/60,
+  .hover\:border-stone-700:hover,
   .hover\:border-stone-600:hover,
   .hover\:border-white\/20:hover
 ):not([data-keep-dark], [data-keep-dark] *) {
   border-color: #d1d5db;
 }
 
-/* 2.6 Crisp ink typography in light mode */
+/* 2.7 Crisp ink typography in light mode */
 html.light :is(.text-stone-100, .text-\[\#f3f4f6\]):not([data-keep-dark], [data-keep-dark] *) {
   color: #111827;
 }
@@ -262,6 +392,7 @@ html.light .text-white:not(
   [data-keep-dark],
   [data-keep-dark] *,
   .bg-red-600, .bg-red-600 *,
+  .bg-red-600\/90, .bg-red-600\/90 *,
   .bg-red-500, .bg-red-500 *,
   .bg-rose-600, .bg-rose-600 *,
   .bg-emerald-600, .bg-emerald-600 *,
@@ -292,11 +423,7 @@ html.light .text-stone-300:not([data-keep-dark], [data-keep-dark] *) {
   color: #374151;
 }
 
-html.light .text-stone-400:not([data-keep-dark], [data-keep-dark] *) {
-  color: #6b7280;
-}
-
-html.light .text-stone-500:not([data-keep-dark], [data-keep-dark] *) {
+html.light :is(.text-stone-400, .text-stone-500):not([data-keep-dark], [data-keep-dark] *) {
   color: #6b7280;
 }
 
@@ -309,7 +436,7 @@ html.light :is(.hover\:text-white:hover, .hover\:text-stone-100:hover, .hover\:t
   color: #111827;
 }
 
-/* 2.7 Accessible warm bronze-gold & status accents on white surfaces */
+/* 2.8 Accessible warm bronze-gold & status accents on white surfaces */
 html.light :is(
   .text-\[\#c5a059\],
   .text-gold-400,
@@ -325,23 +452,19 @@ html.light :is(.hover\:text-gold-300:hover, .group:hover .group-hover\:text-gold
   color: #725116;
 }
 
-html.light .text-amber-100:not([data-keep-dark], [data-keep-dark] *),
-html.light .text-amber-200:not([data-keep-dark], [data-keep-dark] *) {
+html.light :is(.text-amber-100, .text-amber-200):not([data-keep-dark], [data-keep-dark] *) {
   color: #722f37;
 }
 
-html.light .text-amber-300:not([data-keep-dark], [data-keep-dark] *),
-html.light .text-amber-400:not([data-keep-dark], [data-keep-dark] *) {
+html.light :is(.text-amber-300, .text-amber-400):not([data-keep-dark], [data-keep-dark] *) {
   color: #b45309;
 }
 
-html.light .text-emerald-300:not([data-keep-dark], [data-keep-dark] *),
-html.light .text-emerald-400:not([data-keep-dark], [data-keep-dark] *) {
+html.light :is(.text-emerald-100, .text-emerald-200, .text-emerald-300, .text-emerald-400):not([data-keep-dark], [data-keep-dark] *) {
   color: #047857;
 }
 
-html.light .text-red-300:not([data-keep-dark], [data-keep-dark] *),
-html.light .text-red-400:not([data-keep-dark], [data-keep-dark] *) {
+html.light :is(.text-red-200, .text-red-300, .text-red-400):not([data-keep-dark], [data-keep-dark] *) {
   color: #dc2626;
 }
 
@@ -349,17 +472,20 @@ html.light .text-rose-400:not([data-keep-dark], [data-keep-dark] *) {
   color: #e11d48;
 }
 
-html.light .text-blue-300:not([data-keep-dark], [data-keep-dark] *),
-html.light .text-blue-400:not([data-keep-dark], [data-keep-dark] *) {
-  color: #2563eb;
+html.light :is(.text-blue-300, .text-blue-400):not([data-keep-dark], [data-keep-dark] *) {
+  color: #1d4ed8;
 }
 
-/* 2.8 Soften heavy dark-mode shadows in light mode for a crisp minimalist feel */
+html.light :is(.text-purple-300, .text-purple-400):not([data-keep-dark], [data-keep-dark] *) {
+  color: #7e22ce;
+}
+
+/* 2.9 Soften heavy dark-mode shadows in light mode for a crisp minimalist feel */
 html.light :is(.shadow-2xl, .shadow-xl, .shadow-lg):not([data-keep-dark], [data-keep-dark] *) {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
-/* Subtle wells that used bg-black/20..60 inside cards (e.g. AmbientHymnPlayer, ScriptureCardModal header, SanctuaryWaitingRoom badge) */
+/* Subtle wells that used bg-black/20..60 inside cards */
 html.light :is(.bg-black\/20, .bg-black\/30, .bg-black\/40, .bg-black\/45, .bg-black\/50, .bg-black\/60):not([data-keep-dark], [data-keep-dark] *, .inset-0) {
   background-color: #f3f4f6;
 }

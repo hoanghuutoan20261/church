@@ -1233,7 +1233,7 @@ export default function ChurchDirectoryPage() {
         {/* ----------------------------------------------------------------------- */}
         {/* 2.1 LEFT COLUMN: FACEBOOK-STYLE SHORTCUTS & NAVIGATION                  */}
         {/* ----------------------------------------------------------------------- */}
-        <aside className="w-64 xl:w-72 hidden md:flex flex-col gap-4 shrink-0 sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto no-scrollbar pb-6 select-none">
+        <aside className="w-64 xl:w-72 hidden md:flex flex-col gap-4 shrink-0 [&>*]:shrink-0 sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto no-scrollbar pb-6 select-none">
           {/* User / Platform Welcome Card (Role-Aware) */}
           {currentUser ? (
             <div className="p-3.5 rounded-2xl bg-gradient-to-br from-sanctuary-900 via-[#10141f] to-[#0d1017] border border-gold-400/30 space-y-2.5 shadow-md">
@@ -1399,7 +1399,7 @@ export default function ChurchDirectoryPage() {
           <div className="h-px bg-white/[0.06] my-1" />
 
           {/* Dynamic Scripture Verse: Câu Gốc Hôm Nay (Desktop View) */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#141926] via-[#10131a] to-[#0a0c12] border border-gold-400/30 text-xs font-serif space-y-2 shadow-md relative overflow-hidden group">
+          <div className="shrink-0 p-3.5 rounded-2xl bg-gradient-to-br from-[#141926] via-[#10131a] to-[#0a0c12] border border-gold-400/30 text-xs font-serif space-y-2 shadow-md relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-24 h-24 bg-gold-400/10 rounded-full blur-2xl pointer-events-none" />
 
             <div className="flex items-center justify-between relative z-10">
@@ -1418,12 +1418,12 @@ export default function ChurchDirectoryPage() {
               )}
             </div>
 
-            <p className="italic text-sanctuary-100 text-[11px] leading-relaxed line-clamp-4 relative z-10">
+            <p className="italic text-sanctuary-100 text-[11px] leading-relaxed relative z-10">
               &ldquo;{dailyVerse.verse}&rdquo;
             </p>
 
-            <div className="flex items-center justify-between pt-1 border-t border-white/[0.06] relative z-10">
-              <span className="text-[10px] text-gold-400 font-bold truncate max-w-[140px]">
+            <div className="flex items-center justify-between pt-1.5 border-t border-white/[0.06] relative z-10">
+              <span className="text-[10px] text-gold-400 font-bold truncate max-w-[155px]">
                 — {dailyVerse.reference}
               </span>
 
@@ -1439,6 +1439,7 @@ export default function ChurchDirectoryPage() {
                   className="p-1 rounded-md text-gold-400 hover:text-gold-200 hover:bg-gold-400/20 transition-colors cursor-pointer"
                   title="Tạo thiệp Lời Chúa"
                 >
+                  <Palette className="w-3.5 h-3.5" />
                 </button>
 
                 <button
@@ -3636,14 +3637,14 @@ export default function ChurchDirectoryPage() {
           title="Lễ Thờ Phượng Trực Tiếp"
         >
           <div
-            className={`w-11 h-11 rounded-full flex items-center justify-center shadow-candle hover:scale-105 transition-transform border-2 border-[#0a0d13] relative ${navTab === "sanctuary"
+            className={`w-11 h-11 rounded-full flex items-center justify-center shadow-candle hover:scale-105 transition-transform border-2 border-sanctuary-950 relative ${navTab === "sanctuary"
               ? "bg-gradient-to-tr from-red-600 to-amber-500 text-white ring-2 ring-gold-400/60"
               : "bg-gradient-to-tr from-gold-500 to-amber-300 text-sanctuary-950"
               }`}
           >
             <Radio className="w-5 h-5 stroke-[2.4]" />
             {liveChurches.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-red-500 border-2 border-[#0a0d13] animate-pulse" />
+              <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-red-500 border-2 border-sanctuary-950 animate-pulse" />
             )}
           </div>
           <span
