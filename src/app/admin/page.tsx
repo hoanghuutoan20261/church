@@ -49,6 +49,7 @@ import { IWorshipScheduleItem, IServiceStage } from "@/models/Church";
 import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { CrossIcon } from "@/components/common/CrossIcon";
 import { BankSelect } from "@/components/common/BankSelect";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import {
   buildTransferContent,
   buildVietQrImageUrl,
@@ -997,6 +998,8 @@ export default function ChurchAdminDashboard() {
 
           {/* Right header actions */}
           <div className="flex items-center gap-2 sm:gap-2.5">
+            <ThemeToggle />
+
             {/* Nút Xem Trang Hội Thánh */}
             <Link
               href={`/${church.slug}?view=wall`}

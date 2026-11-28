@@ -1093,6 +1093,7 @@ export const HlsPlayer: React.FC<HlsPlayerProps> = ({
   return (
     <div
       ref={containerRef}
+      data-keep-dark
       onTouchStart={() => {
         lastTouchTimeRef.current = Date.now();
       }}

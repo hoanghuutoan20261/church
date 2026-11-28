@@ -48,6 +48,7 @@ import {
 import { AmenIcon } from "@/components/common/AmenIcon";
 import { buildHlsStreamUrl } from "@/lib/streamConfig";
 import { BankSelect } from "@/components/common/BankSelect";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { sanitizeBankingConfig } from "@/lib/vietnamBanks";
 
 interface SuperAdminKPIs {
@@ -1049,6 +1050,8 @@ export default function SuperAdminPage() {
 
         {/* Right: Quick Links, Refresh & User profile */}
         <div className="flex items-center gap-2">
+          <ThemeToggle />
+
           <button
             onClick={loadAllData}
             disabled={loadingData}

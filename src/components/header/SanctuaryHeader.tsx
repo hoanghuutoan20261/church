@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useWorship, FontSizeOption } from "@/context/WorshipContext";
 import { worshipData } from "@/data/worshipServiceData";
 import { Eye, EyeOff, Type, ArrowLeft, Radio, Newspaper, MessageSquarePlus } from "lucide-react";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 export const SanctuaryHeader: React.FC = () => {
   const {
@@ -137,6 +138,8 @@ export const SanctuaryHeader: React.FC = () => {
           <span className="w-1.5 h-1.5 rounded-full bg-gold-400" />
           <span className="hidden md:inline">Quản Trị</span>
         </Link>
+
+        <ThemeToggle />
 
         <button
           onClick={handleNextFontSize}

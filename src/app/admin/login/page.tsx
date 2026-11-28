@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   AlertCircle,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -70,9 +71,12 @@ export default function AdminLoginPage() {
           <span>Về Cổng Kết Nối Các Hội Thánh</span>
         </Link>
 
-        <div className="flex items-center gap-2 text-xs text-[#c5a059] font-serif">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Cổng Quản Trị Mục Vụ & Kỹ Thuật</span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 text-xs text-[#c5a059] font-serif">
+            <ShieldCheck className="w-4 h-4" />
+            <span className="hidden sm:inline">Cổng Quản Trị Mục Vụ & Kỹ Thuật</span>
+          </div>
+          <ThemeToggle />
         </div>
       </header>
 

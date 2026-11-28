@@ -11,19 +11,19 @@ const config: Config = {
     extend: {
       colors: {
         sanctuary: {
-          950: "#0b0d10",
-          900: "#0f1115", // Deep warm charcoal primary background
-          850: "#14171d", // Panels and sidebar background
-          800: "#1a1e26", // Card and container background
-          750: "#222732", // Borders & separators
-          700: "#2f3644", // Active borders
-          600: "#4b5363",
-          500: "#6b7280",
-          400: "#9ca3af", // Subtitles & muted labels
-          300: "#d1d5db",
-          200: "#e5e7eb",
-          100: "#f3f4f6", // Off-white primary text
-          50: "#f9fafb",
+          950: "rgb(var(--s-950) / <alpha-value>)",
+          900: "rgb(var(--s-900) / <alpha-value>)",
+          850: "rgb(var(--s-850) / <alpha-value>)",
+          800: "rgb(var(--s-800) / <alpha-value>)",
+          750: "rgb(var(--s-750) / <alpha-value>)",
+          700: "rgb(var(--s-700) / <alpha-value>)",
+          600: "rgb(var(--s-600) / <alpha-value>)",
+          500: "rgb(var(--s-500) / <alpha-value>)",
+          400: "rgb(var(--s-400) / <alpha-value>)",
+          300: "rgb(var(--s-300) / <alpha-value>)",
+          200: "rgb(var(--s-200) / <alpha-value>)",
+          100: "rgb(var(--s-100) / <alpha-value>)",
+          50: "rgb(var(--s-50) / <alpha-value>)",
         },
         gold: {
           50: "#fbf8f1",
@@ -57,7 +57,7 @@ const config: Config = {
           200: "#ebe2d3",
           800: "#24201c",
           900: "#1c1815",
-        }
+        },
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Playfair Display", "Cinzel", "Georgia", "serif"],
@@ -65,8 +65,8 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        sanctuary: "0 4px 20px -2px rgba(0, 0, 0, 0.45)",
-        candle: "0 0 18px -2px rgba(197, 160, 89, 0.25)",
+        sanctuary: "var(--shadow-sanctuary)",
+        candle: "var(--shadow-candle)",
       },
     },
   },

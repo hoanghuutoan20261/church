@@ -977,13 +977,13 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
       <div className="max-w-6xl mx-auto px-0 sm:px-4 pt-0 sm:pt-4">
         <div className="bg-[#14161a] border-b sm:border border-stone-800 sm:rounded-2xl overflow-hidden shadow-2xl">
           {/* Panoramic Cover Image */}
-          <div className="relative w-full h-48 sm:h-72 md:h-80 bg-stone-900 overflow-hidden group">
+          <div data-keep-dark className="relative w-full h-48 sm:h-72 md:h-80 bg-stone-900 overflow-hidden group">
             <img
               src={coverUrl}
               alt="Ảnh bìa Hội Thánh"
               className="w-full h-full object-cover brightness-[0.75]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#14161a] via-[#14161a]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
             {/* Quick edit cover button for admin */}
             {isAuthorizedAdmin && (
@@ -1008,7 +1008,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
             <div className="flex flex-col lg:flex-row items-center lg:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-4 text-center sm:text-left">
               {/* Avatar + Basic Names */}
               <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 min-w-0 w-full lg:w-auto lg:flex-1">
-                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#14161a] border-4 border-[#14161a] ring-2 ring-[#c5a059]/60 shadow-2xl flex items-center justify-center text-[#c5a059] shrink-0 overflow-hidden relative group">
+                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-sanctuary-950 border-4 border-sanctuary-950 ring-2 ring-[#c5a059]/60 shadow-2xl flex items-center justify-center text-[#c5a059] shrink-0 overflow-hidden relative group">
                   <img
                     src={getChurchAvatar(church.name, church.slug, church.profileConfig?.avatarUrl)}
                     alt={church.name}
@@ -1016,6 +1016,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                   />
                   {isAuthorizedAdmin && (
                     <button
+                      data-keep-dark
                       onClick={openProfileModal}
                       className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity cursor-pointer"
                       title="Đổi ảnh đại diện Hội Thánh"
@@ -1336,7 +1337,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       alt="VietQR"
                       className="w-full h-full object-contain"
                     />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <div data-keep-dark className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                       <QrCode className="w-5 h-5 text-white" />
                     </div>
                   </div>
@@ -2802,6 +2803,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
+          data-keep-dark
           className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fadeIn"
           onClick={() => setSelectedLightboxImage(null)}
         >

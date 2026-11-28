@@ -131,8 +131,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`dark ${sansFont.variable} ${serifFont.variable}`}>
+    <html
+      lang="vi"
+      suppressHydrationWarning
+      className={`dark ${sansFont.variable} ${serifFont.variable}`}
+    >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("church_theme");if(t==="light"||t==="dark"){var d=document.documentElement;d.classList.remove("dark","light");d.classList.add(t);}}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebsite) }}

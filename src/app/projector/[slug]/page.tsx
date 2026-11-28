@@ -399,6 +399,7 @@ function ProjectorContent() {
 
   return (
     <div
+      data-keep-dark
       onMouseMove={handleMouseMove}
       className={`min-h-screen w-screen overflow-hidden select-none transition-colors duration-500 flex flex-col justify-between ${bgClass}`}
       style={{

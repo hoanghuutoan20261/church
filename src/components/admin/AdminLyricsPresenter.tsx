@@ -1814,7 +1814,7 @@ export const AdminLyricsPresenter: React.FC<AdminLyricsPresenterProps> = ({
             </div>
 
             {/* 16:9 Screen Simulation */}
-            <div className="relative aspect-video w-full bg-stone-950 overflow-hidden flex flex-col justify-end p-3">
+            <div data-keep-dark className="relative aspect-video w-full bg-stone-950 overflow-hidden flex flex-col justify-end p-3">
               <div
                 className="absolute inset-0 bg-cover bg-center opacity-30 filter blur-[1px]"
                 style={{

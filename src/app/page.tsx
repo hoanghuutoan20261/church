@@ -59,6 +59,7 @@ import { AmenIcon } from "@/components/common/AmenIcon";
 import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { ScriptureCardModal } from "@/components/modals/ScriptureCardModal";
 import { BankSelect } from "@/components/common/BankSelect";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 interface ChurchItem {
   _id: string;
@@ -1165,8 +1166,10 @@ export default function ChurchDirectoryPage() {
           </button>
         </nav>
 
-        {/* Right: Quick Hymn Audio Player, Admin & Create Church */}
+        {/* Right: Theme Toggle, Quick Hymn Audio Player, Admin & Create Church */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ThemeToggle variant="pill" />
+
           <button
             onClick={toggleAmbientAudio}
             className={`p-1.5 sm:p-2 rounded-full transition-all border ${isAudioPlaying
@@ -1495,6 +1498,7 @@ export default function ChurchDirectoryPage() {
                     setCardModalImageUrl("");
                     setShowScriptureCardModal(true);
                   }}
+                  data-keep-dark
                   className="w-24 sm:w-32 h-36 sm:h-48 rounded-xl sm:rounded-2xl border border-gold-400/60 hover:border-gold-300 flex flex-col justify-between p-2 sm:p-2.5 shrink-0 cursor-pointer group shadow-candle transition-all relative overflow-hidden"
                   title="Tạo thiệp Lời Chúa"
                 >
@@ -1547,6 +1551,7 @@ export default function ChurchDirectoryPage() {
                     <Link
                       key={church._id}
                       href={`/${church.slug}?view=${isLive ? "sanctuary" : "wall"}`}
+                      data-keep-dark
                       className="w-24 sm:w-32 h-36 sm:h-48 rounded-xl sm:rounded-2xl border border-white/[0.08] hover:border-gold-400/60 p-2 sm:p-2.5 shrink-0 group shadow-md hover:shadow-candle transition-all relative overflow-hidden flex flex-col justify-between"
                       title={church.name}
                     >
@@ -2086,7 +2091,7 @@ export default function ChurchDirectoryPage() {
 
                         {/* Post Media: Video / Scripture / Image */}
                         {post.mediaType === "video" && (
-                          <div className="relative aspect-video w-full bg-black overflow-hidden group">
+                          <div data-keep-dark className="relative aspect-video w-full bg-black overflow-hidden group">
                             <img
                               src={post.mediaUrl}
                               alt={post.title}
@@ -2139,7 +2144,7 @@ export default function ChurchDirectoryPage() {
                         {post.scriptureVerse ? (
                           /* Breathtaking Sacred Scripture Art Banner */
                           <div className="px-3 sm:px-4 py-2">
-                            <div className="relative rounded-2xl overflow-hidden border border-gold-400/40 shadow-2xl group transition-all duration-300 hover:border-gold-400/70 select-none">
+                            <div data-keep-dark className="relative rounded-2xl overflow-hidden border border-gold-400/40 shadow-2xl group transition-all duration-300 hover:border-gold-400/70 select-none">
                               {/* Background Photography with Zoom Effect on Hover */}
                               <div className="absolute inset-0">
                                 <img
@@ -2566,13 +2571,13 @@ export default function ChurchDirectoryPage() {
                       >
                         <div>
                           {/* Top Cover Banner */}
-                          <div className="relative h-28 w-full overflow-hidden bg-sanctuary-950">
+                          <div data-keep-dark className="relative h-28 w-full overflow-hidden bg-black">
                             <img
                               src={coverUrl}
                               alt={church.name}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-75"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-sanctuary-900 via-sanctuary-900/20 to-black/40" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/30" />
 
                             {/* Top Left: Denomination / Live Badge */}
                             <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
