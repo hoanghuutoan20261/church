@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Music, Volume2, VolumeX, Play, Pause, SkipForward, SkipBack, Sparkles } from "lucide-react";
+import { Music, Volume2, VolumeX, Play, Pause, SkipForward, SkipBack } from "lucide-react";
 
 export interface HymnTrack {
   id: string;

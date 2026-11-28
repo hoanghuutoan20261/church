@@ -23,7 +23,7 @@ import {
   EyeOff,
   RefreshCw,
   LogOut,
-  Sparkles,
+  Shuffle,
   Lock,
   Mail,
   Key,
@@ -2139,7 +2139,7 @@ export default function SuperAdminPage() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" />
+                    <Database className="w-4 h-4" />
                     <span>Chạy Lại Kịch Bản Reseed Dữ Liệu Ngay</span>
                   </>
                 )}
@@ -2239,7 +2239,7 @@ export default function SuperAdminPage() {
             <div className="p-5 rounded-2xl bg-gradient-to-br from-[#121622] via-[#0f121a] to-[#0a0c12] border border-gold-400/40 space-y-3 shadow-candle">
               <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
                 <span className="text-xs font-serif font-bold text-gold-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-gold-400" />
+                  <Eye className="w-4 h-4 text-gold-400" />
                   <span>Nội Dung Đang Hiển Thị Thực Tế Ngoài Trang Chủ</span>
                 </span>
                 <span className="text-[11px] font-mono text-sanctuary-400">
@@ -2358,7 +2358,7 @@ export default function SuperAdminPage() {
                     className="px-4 py-2.5 rounded-xl bg-sanctuary-850 hover:bg-sanctuary-800 text-gold-300 border border-gold-400/30 font-serif text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                     title="Chọn ngẫu nhiên một câu gốc khác trong kho gợi ý"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+                    <Shuffle className="w-3.5 h-3.5 text-gold-400" />
                     <span>Chọn Ngẫu Nhiên Từ Kho</span>
                   </button>
                 </div>

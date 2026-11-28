@@ -19,7 +19,6 @@ import {
   Copy,
   Check,
   MessageSquare,
-  Sparkles,
   Guitar,
   ArrowUpDown,
   BookOpen,

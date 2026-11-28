@@ -18,7 +18,6 @@ import {
   ChevronRight,
   Copy,
   Check,
-  Sparkles,
   X,
   Plus,
   Share2,

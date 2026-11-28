@@ -31,7 +31,7 @@ import {
   Pin,
   MessageCircle,
   ThumbsUp,
-  Sparkles,
+  Megaphone,
   BookOpen,
   Send,
   Video,
@@ -1513,7 +1513,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       }}
                       className="flex-1 py-1.5 px-2 rounded-lg bg-stone-900/60 hover:bg-stone-850 border border-stone-800 text-stone-300 font-serif flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                      <Megaphone className="w-3.5 h-3.5 text-amber-400" />
                       <span>Thông Báo</span>
                     </button>
                     <button

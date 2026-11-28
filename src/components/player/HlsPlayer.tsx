@@ -15,7 +15,6 @@ import {
   Settings,
   Users,
   RefreshCw,
-  Sparkles,
   Music2,
   BookOpen,
 } from "lucide-react";
@@ -1272,7 +1271,7 @@ export const HlsPlayer: React.FC<HlsPlayerProps> = ({
       {/* Toast Notification when OBS stream connects - ONLY for Admin in preview mode */}
       {isAdminPreview && probeSuccessMessage && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-emerald-950/95 border border-emerald-500/60 text-emerald-200 px-4 py-2 rounded-md shadow-2xl text-xs font-serif flex items-center gap-2 pointer-events-none">
-          <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+          <Radio className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{probeSuccessMessage}</span>
         </div>
       )}
@@ -1607,7 +1606,7 @@ export const HlsPlayer: React.FC<HlsPlayerProps> = ({
               }`}
             title="Chế độ chiêm niệm thờ phượng"
           >
-            {isFocusMode ? <EyeOff className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+            {isFocusMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
 
           <button

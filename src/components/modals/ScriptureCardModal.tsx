@@ -7,7 +7,6 @@ import {
   Share2,
   Copy,
   Check,
-  Sparkles,
   BookOpen,
   Image as ImageIcon,
   Palette,

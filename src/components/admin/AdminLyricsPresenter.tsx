@@ -18,7 +18,6 @@ import {
   ChevronRight,
   ChevronLeft,
   Search,
-  Sparkles,
   Tv,
   Check,
   Copy,
@@ -1279,7 +1278,7 @@ export const AdminLyricsPresenter: React.FC<AdminLyricsPresenterProps> = ({
                   </div>
                   {isFetchingScripture && (
                     <span className="text-[10px] font-mono text-amber-400 animate-pulse flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" /> Đồng bộ...
+                      <RefreshCw className="w-3 h-3 animate-spin" /> Đồng bộ...
                     </span>
                   )}
                 </div>

@@ -8,7 +8,6 @@ import {
   Pin,
   ShieldCheck,
   Heart,
-  Sparkles,
   Info,
   MapPin,
   MessageSquare,

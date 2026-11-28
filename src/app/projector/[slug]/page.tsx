@@ -18,7 +18,7 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
-  Sparkles,
+  Info,
   Layers,
   X,
   HelpCircle,
@@ -534,7 +534,7 @@ function ProjectorContent() {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-stone-900/95 text-stone-100 border border-[#c5a059]/40 rounded-full px-4 py-1.5 shadow-2xl text-xs font-serif font-medium flex items-center gap-2 animate-fadeIn pointer-events-none">
-          <Sparkles className="w-3.5 h-3.5 text-[#c5a059]" />
+          <Check className="w-3.5 h-3.5 text-[#c5a059]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -719,7 +719,7 @@ function ProjectorContent() {
             </div>
 
             <div className="p-3 bg-[#c5a059]/10 border border-[#c5a059]/25 rounded-xl text-xs text-[#f6d78d] flex items-start gap-2">
-              <Sparkles className="w-4 h-4 text-[#c5a059] shrink-0 mt-0.5" />
+              <Info className="w-4 h-4 text-[#c5a059] shrink-0 mt-0.5" />
               <p className="leading-relaxed">
                 <strong>Gợi ý OBS Studio:</strong> Dán link{" "}
                 <code className="text-white font-mono bg-black/40 px-1 py-0.5 rounded">

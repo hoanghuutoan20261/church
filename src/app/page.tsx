@@ -12,7 +12,6 @@ import {
   Radio,
   ArrowRight,
   Plus,
-  Sparkles,
   X,
   Check,
   Building2,

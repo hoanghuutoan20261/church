@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, X, Share2, PlusSquare, Sparkles, Smartphone } from "lucide-react";
+import { Download, X, Share2, PlusSquare, Smartphone } from "lucide-react";
 
 export function PwaRegistrar() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -121,7 +121,6 @@ export function PwaRegistrar() {
                 <h4 className="font-serif font-bold text-xs sm:text-sm text-stone-100 truncate">
                   Cài Đặt Ứng Dụng Hội Thánh
                 </h4>
-                <Sparkles className="w-3 h-3 text-[#c5a059] shrink-0" />
               </div>
               <p className="text-[11px] text-stone-400 truncate">
                 Mở nhanh 1 chạm, toàn màn hình cho quý cụ và tín hữu

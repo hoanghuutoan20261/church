@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Shield,
   PhoneCall,
-  Sparkles,
   ArrowRight,
   Flame,
 } from "lucide-react";

@@ -11,7 +11,6 @@ import {
   BookOpen,
   HeartHandshake,
   CreditCard,
-  Sparkles,
   Calendar,
 } from "lucide-react";
 

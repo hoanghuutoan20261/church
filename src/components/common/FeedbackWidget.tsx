@@ -8,7 +8,6 @@ import {
   Star,
   Send,
   CheckCircle2,
-  Sparkles,
   User as UserIcon,
   Phone,
   ShieldCheck,

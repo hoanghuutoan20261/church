@@ -22,7 +22,6 @@ import {
   Phone,
   Calendar,
   User as UserIcon,
-  Sparkles,
   AlertCircle,
   Clock,
   Shield,
