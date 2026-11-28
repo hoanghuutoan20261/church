@@ -7,6 +7,7 @@ import { SanctuaryClient } from "./SanctuaryClient";
 import { CurrentChurchInfo } from "@/context/WorshipContext";
 import { ArrowLeft, Church as ChurchIcon, HelpCircle } from "lucide-react";
 import { buildHlsStreamUrl } from "@/lib/streamConfig";
+import { sanitizeBankingConfig } from "@/lib/vietnamBanks";
 
 interface PageProps {
   params: {
@@ -148,13 +149,8 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
       (churchDoc as any).streamUrl?.trim() ||
       buildHlsStreamUrl(churchDoc.streamKey),
     themeConfig: churchDoc.themeConfig,
-    bankingConfig: {
-      bankName: churchDoc.bankingConfig?.bankName || "MB Bank",
-      accountNumber: churchDoc.bankingConfig?.accountNumber || "0386888999",
-      accountHolder:
-        churchDoc.bankingConfig?.accountHolder || "HOI THANH TIN LANH LOI BAN SU SONG",
-      branch: churchDoc.bankingConfig?.branch || "Chi nhánh TP. Hồ Chí Minh",
-    },
+    // Không dùng ngân hàng mặc định: chưa cài đặt → trống → ẩn nút Dâng Hiến
+    bankingConfig: sanitizeBankingConfig(churchDoc.bankingConfig),
     profileConfig: churchDoc.profileConfig,
     liveSchedule: churchDoc.liveSchedule || "Chúa Nhật, 09:00 - 11:15",
     worshipSchedules: churchDoc.worshipSchedules && churchDoc.worshipSchedules.length > 0

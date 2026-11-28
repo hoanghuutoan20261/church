@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongoose";
 import { Church } from "@/models/Church";
 import { getAuthUser } from "@/lib/auth";
 import { realtimeHub } from "@/lib/realtimeHub";
+import { normalizeBankingInput } from "@/lib/vietnamBanks";
 
 export const dynamic = "force-dynamic";
 
@@ -174,18 +175,21 @@ export async function PUT(req: NextRequest) {
     }
 
     if (bankingConfig) {
-      church.bankingConfig = {
-        bankName: bankingConfig.bankName ?? church.bankingConfig?.bankName ?? "MB Bank",
+      const normalizedBanking = normalizeBankingInput({
+        bankName: bankingConfig.bankName ?? church.bankingConfig?.bankName ?? "",
         accountNumber:
-          bankingConfig.accountNumber ??
-          church.bankingConfig?.accountNumber ??
-          "0386888999",
+          bankingConfig.accountNumber ?? church.bankingConfig?.accountNumber ?? "",
         accountHolder:
-          bankingConfig.accountHolder ??
-          church.bankingConfig?.accountHolder ??
-          "HOI THANH TIN LANH",
-        branch: bankingConfig.branch ?? church.bankingConfig?.branch ?? "Việt Nam",
-      };
+          bankingConfig.accountHolder ?? church.bankingConfig?.accountHolder ?? "",
+        branch: bankingConfig.branch ?? church.bankingConfig?.branch ?? "",
+      });
+      if (!normalizedBanking.ok) {
+        return NextResponse.json(
+          { success: false, error: normalizedBanking.error },
+          { status: 400 }
+        );
+      }
+      church.bankingConfig = normalizedBanking.value;
     }
 
     if (themeConfig) {

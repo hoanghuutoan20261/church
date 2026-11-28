@@ -52,6 +52,7 @@ function WorshipSanctuaryScreen() {
               ...(json.data.streamUrl !== undefined ? { streamUrl: json.data.streamUrl } : {}),
               ...(json.data.liveSchedule ? { liveSchedule: json.data.liveSchedule } : {}),
               ...(json.data.currentService ? { currentService: json.data.currentService } : {}),
+              ...(json.data.bankingConfig ? { bankingConfig: json.data.bankingConfig } : {}),
             });
           }
         }

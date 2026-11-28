@@ -3,6 +3,7 @@
 import React from "react";
 import { useWorship } from "@/context/WorshipContext";
 import { AmbientHymnPlayer } from "@/components/sanctuary/AmbientHymnPlayer";
+import { isBankingConfigured } from "@/lib/vietnamBanks";
 import {
   Church as ChurchIcon,
   Clock,
@@ -129,6 +130,7 @@ export const SanctuaryWaitingRoom: React.FC = () => {
             <span>Cầu Nguyện Kín</span>
           </button>
 
+          {isBankingConfigured(church.bankingConfig) && (
           <button
             onClick={() => openModal("giving")}
             className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded bg-stone-850 hover:bg-stone-800 text-stone-300 border border-white/10 hover:border-[#c5a059]/40 text-[11px] sm:text-xs transition-colors cursor-pointer"
@@ -136,6 +138,7 @@ export const SanctuaryWaitingRoom: React.FC = () => {
             <CreditCard className="w-3.5 h-3.5 text-[#c5a059]" />
             <span>Dâng Hiến VietQR</span>
           </button>
+          )}
         </div>
       </div>
     </div>

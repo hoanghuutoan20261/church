@@ -4,6 +4,7 @@ import { Church } from "@/models/Church";
 import { Post } from "@/models/Post";
 import { User } from "@/models/User";
 import { requireSuperadmin } from "@/lib/superadminAuth";
+import { normalizeBankingInput } from "@/lib/vietnamBanks";
 
 export const dynamic = "force-dynamic";
 
@@ -75,8 +76,8 @@ export async function POST(req: NextRequest) {
       about = "Hội Thánh thành lập với sứ mạng tôn vinh Chúa và gây dựng đức tin.",
       coverImageUrl,
       avatarUrl,
-      bankName = "MB Bank",
-      accountNumber = "0386888999",
+      bankName = "",
+      accountNumber = "",
       accountHolder,
       isActive = true,
     } = body;
@@ -84,6 +85,19 @@ export async function POST(req: NextRequest) {
     if (!name || !slug || !streamKey) {
       return NextResponse.json(
         { success: false, error: "Tên, slug và streamKey là bắt buộc" },
+        { status: 400 }
+      );
+    }
+
+    const normalizedBanking = normalizeBankingInput({
+      bankName,
+      accountNumber,
+      accountHolder: accountHolder || name,
+      branch: "",
+    });
+    if (!normalizedBanking.ok) {
+      return NextResponse.json(
+        { success: false, error: normalizedBanking.error },
         { status: 400 }
       );
     }
@@ -140,12 +154,7 @@ export async function POST(req: NextRequest) {
         isLive: false,
         viewersCount: 0,
       },
-      bankingConfig: {
-        bankName: bankName.trim(),
-        accountNumber: accountNumber.trim(),
-        accountHolder: (accountHolder || name).toUpperCase().trim(),
-        branch: "Chi nhánh",
-      },
+      bankingConfig: normalizedBanking.value,
     });
 
     return NextResponse.json({
@@ -206,10 +215,20 @@ export async function PUT(req: NextRequest) {
     }
 
     if (updates.bankingConfig) {
-      church.bankingConfig = {
-        ...church.bankingConfig,
-        ...updates.bankingConfig,
-      };
+      const currentBanking: any = church.bankingConfig || {};
+      const normalizedBanking = normalizeBankingInput({
+        bankName: updates.bankingConfig.bankName ?? currentBanking.bankName,
+        accountNumber: updates.bankingConfig.accountNumber ?? currentBanking.accountNumber,
+        accountHolder: updates.bankingConfig.accountHolder ?? currentBanking.accountHolder,
+        branch: updates.bankingConfig.branch ?? currentBanking.branch,
+      });
+      if (!normalizedBanking.ok) {
+        return NextResponse.json(
+          { success: false, error: normalizedBanking.error },
+          { status: 400 }
+        );
+      }
+      church.bankingConfig = normalizedBanking.value;
     }
 
     if (updates.currentService) {

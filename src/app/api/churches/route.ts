@@ -3,6 +3,11 @@ import { connectDB } from "@/lib/mongoose";
 import { Church } from "@/models/Church";
 import { getChurchAvatar } from "@/lib/churchAvatar";
 import { realtimeHub } from "@/lib/realtimeHub";
+import {
+  EMPTY_BANKING_CONFIG,
+  normalizeBankingInput,
+  sanitizeBankingConfig,
+} from "@/lib/vietnamBanks";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +37,7 @@ export async function GET(req: NextRequest) {
         success: true,
         data: {
           ...church,
+          bankingConfig: sanitizeBankingConfig(church.bankingConfig),
           currentService: church.currentService
             ? {
                 ...church.currentService,
@@ -67,6 +73,7 @@ export async function GET(req: NextRequest) {
 
     const enrichedChurches = churches.map((c: any) => ({
       ...c,
+      bankingConfig: sanitizeBankingConfig(c.bankingConfig),
       profileConfig: {
         ...c.profileConfig,
         avatarUrl: getChurchAvatar(c.name, c.slug, c.profileConfig?.avatarUrl),
@@ -137,12 +144,10 @@ export async function POST(req: NextRequest) {
       address: address || "Việt Nam",
       streamKey: finalStreamKey,
       themeConfig: themeConfig || { accentColor: "#c5a059", logoUrl: "" },
-      bankingConfig: bankingConfig || {
-        bankName: "MB Bank",
-        accountNumber: "0386888999",
-        accountHolder: "HOI THANH TIN LANH",
-        branch: "Chi nhánh TP. Hồ Chí Minh",
-      },
+      bankingConfig: (() => {
+        const normalized = normalizeBankingInput(bankingConfig);
+        return normalized.ok ? normalized.value : EMPTY_BANKING_CONFIG;
+      })(),
       liveSchedule: liveSchedule || "Chúa Nhật, 09:00 - 11:15",
       isActive: true,
     });

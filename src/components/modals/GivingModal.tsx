@@ -2,8 +2,13 @@
 
 import React, { useState } from "react";
 import { useWorship } from "@/context/WorshipContext";
-import { worshipData } from "@/data/worshipServiceData";
 import { X, Copy, Check, Landmark } from "lucide-react";
+import {
+  buildTransferContent,
+  buildVietQrImageUrl,
+  findBank,
+  isBankingConfigured,
+} from "@/lib/vietnamBanks";
 
 export const GivingModal: React.FC = () => {
   const { church, activeModal, closeModal } = useWorship();
@@ -11,21 +16,52 @@ export const GivingModal: React.FC = () => {
 
   if (activeModal !== "giving") return null;
 
-  const banking = church?.bankingConfig || {
-    bankName: worshipData.givingInfo.bankName,
-    accountNumber: worshipData.givingInfo.accountNumber,
-    accountHolder: worshipData.givingInfo.accountName,
-    branch: worshipData.givingInfo.branch,
-  };
+  const banking = church?.bankingConfig;
+  const configured = isBankingConfigured(banking);
 
-  const transferSyntax = `DH [HoTen] ${church.slug.toUpperCase()}`;
+  // Hội Thánh chưa cài đặt tài khoản dâng hiến → không hiển thị ngân hàng mặc định
+  if (!configured || !banking) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="giving-modal-title"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 animate-fadeIn"
+        onClick={closeModal}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="relative w-full max-w-md bg-sanctuary-950 border border-gold-400/30 rounded-lg p-6 shadow-2xl space-y-4 text-center"
+        >
+          <div className="w-10 h-10 rounded-full bg-gold-400/15 border border-gold-400/40 mx-auto flex items-center justify-center text-gold-400">
+            <Landmark className="w-5 h-5" />
+          </div>
+          <h2
+            id="giving-modal-title"
+            className="font-serif text-lg font-bold text-sanctuary-100"
+          >
+            Dâng Hiến — {church.name}
+          </h2>
+          <p className="text-xs text-sanctuary-300 leading-relaxed">
+            Hội Thánh chưa cập nhật thông tin tài khoản dâng hiến trực tuyến. Quý con cái
+            Chúa vui lòng liên hệ trực tiếp Ban Chấp Sự để được hướng dẫn.
+          </p>
+          <button
+            onClick={closeModal}
+            className="w-full py-2 bg-sanctuary-850 hover:bg-sanctuary-800 border border-white/15 text-sanctuary-200 text-xs font-serif font-medium rounded-md transition-colors"
+          >
+            Đóng cửa sổ
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-  // Clean account number for VietQR
-  const cleanAcc = banking.accountNumber.replace(/\s+/g, "");
-  // Standard Napas VietQR format
-  const qrUrl = `https://api.vietqr.io/image/970422-${cleanAcc}-b1X589K.jpg?accountName=${encodeURIComponent(
-    banking.accountHolder
-  )}&amount=0&addInfo=${encodeURIComponent("DANG HIEN " + church.slug.toUpperCase())}`;
+  const bank = findBank(banking.bankName);
+  const transferContent = buildTransferContent(church.slug);
+  const transferSyntax = transferContent;
+  // Mã VietQR chuẩn Napas — dùng đúng mã BIN của ngân hàng Hội Thánh đã chọn
+  const qrUrl = buildVietQrImageUrl(banking, { addInfo: transferContent, template: "compact2" })!;
 
   const copyToClipboard = (text: string, fieldName: string) => {
     if (typeof window !== "undefined") {
@@ -95,7 +131,16 @@ export const GivingModal: React.FC = () => {
           <div className="flex items-center justify-between py-1 border-b border-white/[0.04]">
             <span className="text-sanctuary-400">Ngân hàng:</span>
             <span className="font-semibold text-sanctuary-100 text-right">
-              {banking.bankName}
+              {bank ? (
+                <>
+                  {bank.shortName}
+                  <span className="block text-[10px] font-normal text-sanctuary-400">
+                    {bank.name}
+                  </span>
+                </>
+              ) : (
+                banking.bankName
+              )}
             </span>
           </div>
 

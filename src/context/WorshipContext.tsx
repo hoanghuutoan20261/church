@@ -75,10 +75,10 @@ const defaultChurchInfo: CurrentChurchInfo = {
     logoUrl: "",
   },
   bankingConfig: {
-    bankName: worshipData.givingInfo.bankName,
-    accountNumber: worshipData.givingInfo.accountNumber,
-    accountHolder: worshipData.givingInfo.accountName,
-    branch: worshipData.givingInfo.branch,
+    bankName: "",
+    accountNumber: "",
+    accountHolder: "",
+    branch: "",
   },
   liveSchedule: worshipData.dateTime,
   worshipSchedules: [
@@ -189,10 +189,10 @@ export function WorshipProvider({
       },
       bankingConfig: (updated.bankingConfig || prev.bankingConfig)
         ? {
-            bankName: updated.bankingConfig?.bankName || prev.bankingConfig?.bankName || "",
-            accountNumber: updated.bankingConfig?.accountNumber || prev.bankingConfig?.accountNumber || "",
-            accountHolder: updated.bankingConfig?.accountHolder || prev.bankingConfig?.accountHolder || "",
-            branch: updated.bankingConfig?.branch || prev.bankingConfig?.branch || "",
+            bankName: updated.bankingConfig?.bankName ?? prev.bankingConfig?.bankName ?? "",
+            accountNumber: updated.bankingConfig?.accountNumber ?? prev.bankingConfig?.accountNumber ?? "",
+            accountHolder: updated.bankingConfig?.accountHolder ?? prev.bankingConfig?.accountHolder ?? "",
+            branch: updated.bankingConfig?.branch ?? prev.bankingConfig?.branch ?? "",
           }
         : undefined,
     }));

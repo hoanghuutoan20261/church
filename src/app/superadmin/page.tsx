@@ -47,6 +47,8 @@ import {
 } from "lucide-react";
 import { AmenIcon } from "@/components/common/AmenIcon";
 import { buildHlsStreamUrl } from "@/lib/streamConfig";
+import { BankSelect } from "@/components/common/BankSelect";
+import { sanitizeBankingConfig } from "@/lib/vietnamBanks";
 
 interface SuperAdminKPIs {
   totalChurches: number;
@@ -218,8 +220,8 @@ export default function SuperAdminPage() {
     leadPastor: "Mục sư Quản Nhiệm",
     slogan: "Nơi Lời Chúa Đem Lại Sự Sống & Hy Vọng Mới",
     about: "Hội Thánh được thành lập để rao truyền tình yêu thương và lẽ thật của Đức Chúa Trời.",
-    bankName: "MB Bank",
-    accountNumber: "0386888999",
+    bankName: "",
+    accountNumber: "",
     accountHolder: "",
     isActive: true,
   });
@@ -808,9 +810,9 @@ export default function SuperAdminPage() {
       leadPastor: church.profileConfig?.leadPastor || "Mục sư Quản Nhiệm",
       slogan: church.profileConfig?.slogan || "Hiệp Một — Yêu Thương — Phụng Sự",
       about: church.profileConfig?.about || "",
-      bankName: church.bankingConfig?.bankName || "MB Bank",
-      accountNumber: church.bankingConfig?.accountNumber || "0386888999",
-      accountHolder: church.bankingConfig?.accountHolder || church.name,
+      bankName: sanitizeBankingConfig(church.bankingConfig).bankName,
+      accountNumber: sanitizeBankingConfig(church.bankingConfig).accountNumber,
+      accountHolder: sanitizeBankingConfig(church.bankingConfig).accountHolder,
       isActive: church.isActive,
     });
     setShowChurchModal(true);
@@ -1335,8 +1337,8 @@ export default function SuperAdminPage() {
                     leadPastor: "Mục sư Quản Nhiệm",
                     slogan: "Nơi Lời Chúa Đem Lại Sự Sống Đời Đời",
                     about: "",
-                    bankName: "MB Bank",
-                    accountNumber: "0386888999",
+                    bankName: "",
+                    accountNumber: "",
                     accountHolder: "",
                     isActive: true,
                   });
@@ -1412,8 +1414,8 @@ export default function SuperAdminPage() {
                       leadPastor: "Mục sư Quản Nhiệm",
                       slogan: "Nơi Lời Chúa Đem Lại Sự Sống Đời Đời",
                       about: "",
-                      bankName: "MB Bank",
-                      accountNumber: "0386888999",
+                      bankName: "",
+                      accountNumber: "",
                       accountHolder: "",
                       isActive: true,
                     });
@@ -2586,20 +2588,20 @@ export default function SuperAdminPage() {
                   Tài Khoản Dâng Hiến VietQR
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
+                  <BankSelect
                     value={churchForm.bankName}
-                    onChange={(e) => setChurchForm({ ...churchForm, bankName: e.target.value })}
-                    placeholder="Tên ngân hàng (MB Bank...)"
+                    onChange={(shortName) => setChurchForm({ ...churchForm, bankName: shortName })}
+                    placeholder="— Chọn ngân hàng —"
                     className="bg-[#0b1018] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white"
                   />
                   <input
                     type="text"
+                    inputMode="numeric"
                     value={churchForm.accountNumber}
                     onChange={(e) =>
                       setChurchForm({ ...churchForm, accountNumber: e.target.value })
                     }
-                    placeholder="Số tài khoản"
+                    placeholder="Số tài khoản (để trống nếu chưa có)"
                     className="bg-[#0b1018] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                   />
                 </div>

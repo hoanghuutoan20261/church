@@ -59,6 +59,7 @@ import { ImageUploadBox } from "@/components/common/ImageUploadBox";
 import { AmenIcon } from "@/components/common/AmenIcon";
 import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { ScriptureCardModal } from "@/components/modals/ScriptureCardModal";
+import { BankSelect } from "@/components/common/BankSelect";
 
 interface ChurchItem {
   _id: string;
@@ -453,7 +454,7 @@ export default function ChurchDirectoryPage() {
   const [formAdminName, setFormAdminName] = useState("");
   const [formEmail, setFormEmail] = useState("");
   const [formPassword, setFormPassword] = useState("");
-  const [formBankName, setFormBankName] = useState("MB Bank");
+  const [formBankName, setFormBankName] = useState("");
   const [formAccNumber, setFormAccNumber] = useState("");
   const [formAccHolder, setFormAccHolder] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1032,9 +1033,10 @@ export default function ChurchDirectoryPage() {
           adminName: formAdminName || "Mục sư Quản Nhiệm",
           email: formEmail,
           password: formPassword,
-          bankName: formBankName || "MB Bank",
-          accountNumber: formAccNumber || "0386888999",
-          accountHolder: formAccHolder || formName.toUpperCase(),
+          // Không gửi ngân hàng mặc định — Hội Thánh chưa nhập thì để trống (ẩn nút Dâng Hiến)
+          bankName: formAccNumber.trim() ? formBankName : "",
+          accountNumber: formAccNumber.trim(),
+          accountHolder: formAccNumber.trim() ? formAccHolder || formName.toUpperCase() : "",
         }),
       });
 
@@ -3213,15 +3215,15 @@ export default function ChurchDirectoryPage() {
                   Tài khoản Dâng Hiến VietQR (Tùy chọn)
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input
-                    type="text"
+                  <BankSelect
                     value={formBankName}
-                    onChange={(e) => setFormBankName(e.target.value)}
-                    placeholder="Tên ngân hàng (MB Bank, VCB...)"
-                    className="w-full bg-sanctuary-850 border border-white/[0.06] rounded-lg px-3 py-2 text-xs text-sanctuary-100 placeholder-sanctuary-500 focus:outline-none"
+                    onChange={setFormBankName}
+                    placeholder="— Chọn ngân hàng —"
+                    className="bg-sanctuary-850 border border-white/[0.06] rounded-lg px-3 py-2 text-xs text-sanctuary-100 focus:outline-none"
                   />
                   <input
                     type="text"
+                    inputMode="numeric"
                     value={formAccNumber}
                     onChange={(e) => setFormAccNumber(e.target.value)}
                     placeholder="Số tài khoản ngân hàng"

@@ -4,6 +4,7 @@ import { Church } from "@/models/Church";
 import { User } from "@/models/User";
 import { hashPassword, signToken, setAuthCookie } from "@/lib/auth";
 import { getDefaultChurchAvatar } from "@/lib/churchAvatar";
+import { normalizeBankingInput } from "@/lib/vietnamBanks";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +24,10 @@ export async function POST(req: NextRequest) {
       password,
       phone = "",
       role = "pastor",
-      bankName = "MB Bank",
-      accountNumber = "0386888999",
-      accountHolder = "HOI THANH TIN LANH",
-      branch = "Việt Nam",
+      bankName = "",
+      accountNumber = "",
+      accountHolder = "",
+      branch = "",
       liveSchedule = "Chúa Nhật, 09:00 - 11:15",
       worshipSchedules,
     } = body;
@@ -104,6 +105,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Chuẩn hoá tài khoản dâng hiến (để trống nếu Hội Thánh chưa nhập)
+    const normalizedBanking = normalizeBankingInput({
+      bankName,
+      accountNumber,
+      accountHolder,
+      branch,
+    });
+    if (!normalizedBanking.ok) {
+      return NextResponse.json(
+        { success: false, error: normalizedBanking.error },
+        { status: 400 }
+      );
+    }
+
     // 1. Create Church
     const newChurch = await Church.create({
       name: churchName.trim(),
@@ -115,12 +130,7 @@ export async function POST(req: NextRequest) {
         accentColor: "#c5a059",
         logoUrl: "",
       },
-      bankingConfig: {
-        bankName: bankName.trim(),
-        accountNumber: accountNumber.trim(),
-        accountHolder: accountHolder.trim(),
-        branch: branch.trim(),
-      },
+      bankingConfig: normalizedBanking.value,
       profileConfig: {
         coverImageUrl:
           "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1200&q=80",

@@ -146,22 +146,23 @@ const ChurchSchema = new Schema<IChurch>(
         default: "",
       },
     },
+    // Mặc định để trống: Hội Thánh chưa cài đặt thì KHÔNG hiển thị ngân hàng / mã VietQR
     bankingConfig: {
       bankName: {
         type: String,
-        default: "MB Bank",
+        default: "",
       },
       accountNumber: {
         type: String,
-        default: "0386888999",
+        default: "",
       },
       accountHolder: {
         type: String,
-        default: "HOI THANH TIN LANH",
+        default: "",
       },
       branch: {
         type: String,
-        default: "Việt Nam",
+        default: "",
       },
     },
     liveSchedule: {

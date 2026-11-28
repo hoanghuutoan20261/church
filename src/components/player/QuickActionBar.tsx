@@ -4,10 +4,12 @@ import React, { useState } from "react";
 import { HeartHandshake, QrCode, BookOpen, Share2, Check } from "lucide-react";
 import { CrossIcon } from "@/components/common/CrossIcon";
 import { useWorship } from "@/context/WorshipContext";
+import { isBankingConfigured } from "@/lib/vietnamBanks";
 
 export const QuickActionBar: React.FC = () => {
-  const { openModal } = useWorship();
+  const { openModal, church } = useWorship();
   const [copiedLink, setCopiedLink] = useState(false);
+  const showGiving = isBankingConfigured(church?.bankingConfig);
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -21,7 +23,7 @@ export const QuickActionBar: React.FC = () => {
     <div className="w-full bg-sanctuary-950 border border-white/[0.08] rounded-lg p-2.5 sm:p-3.5 my-2.5 sm:my-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
         {/* Primary Pastoral CTAs */}
-        <div className="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+        <div className={`grid ${showGiving ? "grid-cols-3" : "grid-cols-2"} sm:flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto`}>
           {/* Button 1: Cần Cầu Nguyện (Warm Accent Bronze/Gold) */}
           <button
             onClick={() => openModal("prayer")}
@@ -42,7 +44,8 @@ export const QuickActionBar: React.FC = () => {
             <span className="truncate">Tin Nhận Chúa</span>
           </button>
 
-          {/* Button 3: Dâng Hiến (Clean VietQR Modal) */}
+          {/* Button 3: Dâng Hiến (Clean VietQR Modal) — chỉ hiện khi Hội Thánh đã cài đặt tài khoản */}
+          {showGiving && (
           <button
             onClick={() => openModal("giving")}
             className="flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-md bg-sanctuary-850 hover:bg-sanctuary-800 text-sanctuary-200 hover:text-white border border-white/10 hover:border-white/20 transition-all text-[11px] sm:text-sm font-medium tracking-wide cursor-pointer"
@@ -51,6 +54,7 @@ export const QuickActionBar: React.FC = () => {
             <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400 shrink-0" />
             <span className="truncate">Dâng Hiến</span>
           </button>
+          )}
         </div>
 
         {/* Secondary Pastoral Tools */}

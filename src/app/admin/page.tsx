@@ -49,6 +49,15 @@ import { AmenIcon } from "@/components/common/AmenIcon";
 import { IWorshipScheduleItem, IServiceStage } from "@/models/Church";
 import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { CrossIcon } from "@/components/common/CrossIcon";
+import { BankSelect } from "@/components/common/BankSelect";
+import {
+  buildTransferContent,
+  buildVietQrImageUrl,
+  findBank,
+  getBankDisplayName,
+  isBankingConfigured,
+  sanitizeBankingConfig,
+} from "@/lib/vietnamBanks";
 
 const DEFAULT_WORSHIP_STAGES: IServiceStage[] = [
   { id: "1", name: "Khai Lễ & Tôn Vinh", time: "09:00", status: "completed" },
@@ -291,7 +300,7 @@ export default function ChurchAdminDashboard() {
   const [isProbingObs, setIsProbingObs] = useState(false);
 
   const [bankForm, setBankForm] = useState({
-    bankName: "MB Bank",
+    bankName: "",
     accountNumber: "",
     accountHolder: "",
     branch: "",
@@ -384,12 +393,7 @@ export default function ChurchAdminDashboard() {
           });
 
           if (ch.bankingConfig) {
-            setBankForm({
-              bankName: ch.bankingConfig.bankName || "MB Bank",
-              accountNumber: ch.bankingConfig.accountNumber || "",
-              accountHolder: ch.bankingConfig.accountHolder || "",
-              branch: ch.bankingConfig.branch || "",
-            });
+            setBankForm(sanitizeBankingConfig(ch.bankingConfig));
           }
 
           if (ch.profileConfig) {
@@ -688,6 +692,8 @@ export default function ChurchAdminDashboard() {
         if (data.data || data.church) setChurch(data.data || data.church);
         setSaveSuccess("Cập nhật thông tin Hội Thánh & Dâng hiến thành công!");
         setTimeout(() => setSaveSuccess(""), 4000);
+      } else {
+        alert(data.error || "Lỗi cập nhật. Xin thử lại.");
       }
     } catch {
       alert("Lỗi cập nhật. Xin thử lại.");
@@ -2755,14 +2761,12 @@ export default function ChurchAdminDashboard() {
                       <label className="text-xs text-stone-300 font-medium">
                         Ngân Hàng Tiếp Nhận:
                       </label>
-                      <input
-                        type="text"
+                      <BankSelect
                         value={bankForm.bankName}
-                        onChange={(e) =>
-                          setBankForm({ ...bankForm, bankName: e.target.value })
+                        onChange={(shortName) =>
+                          setBankForm({ ...bankForm, bankName: shortName })
                         }
-                        placeholder="MB Bank, Vietcombank, Techcombank..."
-                        className="w-full bg-[#14161a] border border-stone-700 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-[#c5a059]"
+                        className="bg-[#14161a] border border-stone-700 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-[#c5a059]"
                       />
                     </div>
 
@@ -2772,11 +2776,12 @@ export default function ChurchAdminDashboard() {
                       </label>
                       <input
                         type="text"
+                        inputMode="numeric"
                         value={bankForm.accountNumber}
                         onChange={(e) =>
                           setBankForm({ ...bankForm, accountNumber: e.target.value })
                         }
-                        placeholder="0386888999"
+                        placeholder="Để trống nếu chưa nhận dâng hiến"
                         className="w-full bg-[#14161a] border border-stone-700 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-stone-100 font-mono focus:outline-none focus:border-[#c5a059]"
                       />
                     </div>
@@ -2811,6 +2816,35 @@ export default function ChurchAdminDashboard() {
                       />
                     </div>
                   </div>
+
+                  {/* Trạng thái & xem trước mã VietQR */}
+                  {isBankingConfigured(bankForm) ? (
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-[#14161a] border border-stone-800">
+                      <div className="w-20 h-20 bg-white p-1 rounded-md shrink-0 flex items-center justify-center">
+                        <img
+                          src={buildVietQrImageUrl(bankForm, { addInfo: buildTransferContent(church?.slug || "") }) || ""}
+                          alt="Xem trước VietQR"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div className="text-xs text-stone-300 space-y-0.5 min-w-0">
+                        <p className="font-serif font-bold text-[#c5a059]">Xem trước mã VietQR</p>
+                        <p className="truncate">{getBankDisplayName(bankForm.bankName)}</p>
+                        <p className="font-mono">{bankForm.accountNumber}</p>
+                        <p className="text-[11px] text-stone-500">
+                          Hãy quét thử bằng app ngân hàng để chắc chắn đúng tài khoản trước khi lưu.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-stone-400 leading-relaxed">
+                      {bankForm.accountNumber.trim()
+                        ? findBank(bankForm.bankName)
+                          ? "⚠️ Số tài khoản chưa hợp lệ."
+                          : "⚠️ Vui lòng chọn ngân hàng để tạo mã VietQR."
+                        : "Chưa cài đặt tài khoản — nút \"Dâng Hiến\" và mã VietQR sẽ được ẩn khỏi trang Hội Thánh."}
+                    </p>
+                  )}
                 </div>
 
                 {/* Church General Info */}

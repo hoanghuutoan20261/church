@@ -9,6 +9,14 @@ import { ImageUploadBox } from "@/components/common/ImageUploadBox";
 import { compressImageClient } from "@/lib/imageCompressor";
 import { AmenIcon } from "@/components/common/AmenIcon";
 import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
+import { BankSelect } from "@/components/common/BankSelect";
+import {
+  buildTransferContent,
+  buildVietQrImageUrl,
+  findBank,
+  isBankingConfigured,
+  sanitizeBankingConfig,
+} from "@/lib/vietnamBanks";
 import {
   Church as ChurchIcon,
   Radio,
@@ -260,10 +268,10 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
     googleMapUrl: church.profileConfig?.googleMapUrl || "",
     contactPhone: church.profileConfig?.contactPhone || "",
     contactEmail: church.profileConfig?.contactEmail || "",
-    bankName: church.bankingConfig?.bankName || "MB Bank",
-    accountNumber: church.bankingConfig?.accountNumber || "",
-    accountHolder: church.bankingConfig?.accountHolder || "",
-    branch: church.bankingConfig?.branch || "",
+    bankName: sanitizeBankingConfig(church.bankingConfig).bankName,
+    accountNumber: sanitizeBankingConfig(church.bankingConfig).accountNumber,
+    accountHolder: sanitizeBankingConfig(church.bankingConfig).accountHolder,
+    branch: sanitizeBankingConfig(church.bankingConfig).branch,
   });
 
   // Comment input per post
@@ -332,10 +340,10 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
       googleMapUrl: church.profileConfig?.googleMapUrl || "",
       contactPhone: church.profileConfig?.contactPhone || "",
       contactEmail: church.profileConfig?.contactEmail || "",
-      bankName: church.bankingConfig?.bankName || "MB Bank",
-      accountNumber: church.bankingConfig?.accountNumber || "",
-      accountHolder: church.bankingConfig?.accountHolder || "",
-      branch: church.bankingConfig?.branch || "",
+      bankName: sanitizeBankingConfig(church.bankingConfig).bankName,
+      accountNumber: sanitizeBankingConfig(church.bankingConfig).accountNumber,
+      accountHolder: sanitizeBankingConfig(church.bankingConfig).accountHolder,
+      branch: sanitizeBankingConfig(church.bankingConfig).branch,
     });
     setProfileSuccessMsg("");
     setShowEditProfileModal(true);
@@ -691,7 +699,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
             contactEmail: profileFormData.contactEmail.trim(),
             googleMapUrl: profileFormData.googleMapUrl?.trim() || "",
           },
-          bankingConfig: {
+          bankingConfig: json.data.bankingConfig || {
             bankName: profileFormData.bankName.trim(),
             accountNumber: profileFormData.accountNumber.trim(),
             accountHolder: profileFormData.accountHolder.trim(),
@@ -1062,7 +1070,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                   <span>{isLive ? "Xem Trực Tiếp (Live)" : "Phòng Thờ Phượng"}</span>
                 </button>
 
-                <div className="grid grid-cols-3 sm:flex items-center gap-2 w-full sm:w-auto">
+                <div className={`grid ${isBankingConfigured(church.bankingConfig) ? "grid-cols-3" : "grid-cols-2"} sm:flex items-center gap-2 w-full sm:w-auto`}>
                   <button
                     onClick={() => openModal("prayer")}
                     className="px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-stone-850 hover:bg-stone-800 text-stone-200 border border-stone-700 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
@@ -1071,6 +1079,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                     <span>Cầu Nguyện</span>
                   </button>
 
+                  {isBankingConfigured(church.bankingConfig) && (
                   <button
                     onClick={() => openModal("giving")}
                     className="px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-stone-850 hover:bg-stone-800 text-stone-200 border border-stone-700 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
@@ -1078,6 +1087,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                     <CreditCard className="w-3.5 h-3.5 text-[#c5a059] shrink-0" />
                     <span>Dâng Hiến</span>
                   </button>
+                  )}
 
                   <button
                     onClick={copyPageLink}
@@ -1286,7 +1296,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
             </div>
 
             {/* Card 2: Dâng Hiến Mục Vụ (kèm mã VietQR minh họa) */}
-            {church.bankingConfig && (
+            {isBankingConfigured(church.bankingConfig) && church.bankingConfig && (
               <div className={`bg-[#14161a] border border-stone-800 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-lg ${mobileWallTab === "gallery" ? "hidden lg:block" : "block"}`}>
                 <div className="flex items-center justify-between border-b border-stone-800 pb-3">
                   <h3 className="font-serif text-sm font-bold text-stone-100 flex items-center gap-2">
@@ -1306,9 +1316,9 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                   <div
                     onClick={() =>
                       setSelectedLightboxImage({
-                        url: `https://img.vietqr.io/image/${church.bankingConfig?.bankName?.replace(/\s+/g, "") || "MB"}-${church.bankingConfig?.accountNumber || "0386888999"}-compact2.png?amount=0&addInfo=DangHien%20${church.slug}&accountName=${encodeURIComponent(church.bankingConfig?.accountHolder || "HOI THANH")}`,
+                        url: buildVietQrImageUrl(church.bankingConfig, { addInfo: buildTransferContent(church.slug) }) || "",
                         title: "Mã VietQR Dâng Hiến — " + church.name,
-                        desc: `Ngân hàng: ${church.bankingConfig?.bankName} • Số tài khoản: ${church.bankingConfig?.accountNumber} • Chủ tài khoản: ${church.bankingConfig?.accountHolder}`,
+                        desc: `Ngân hàng: ${findBank(church.bankingConfig?.bankName)?.shortName || church.bankingConfig?.bankName} • Số tài khoản: ${church.bankingConfig?.accountNumber} • Chủ tài khoản: ${church.bankingConfig?.accountHolder}`,
                         category: "Dâng Hiến",
                       })
                     }
@@ -1316,7 +1326,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                     title="Bấm để phóng to mã QR"
                   >
                     <img
-                      src={`https://img.vietqr.io/image/${church.bankingConfig?.bankName?.replace(/\s+/g, "") || "MB"}-${church.bankingConfig?.accountNumber || "0386888999"}-compact2.png?amount=0&addInfo=DangHien%20${church.slug}&accountName=${encodeURIComponent(church.bankingConfig?.accountHolder || "HOI THANH")}`}
+                      src={buildVietQrImageUrl(church.bankingConfig, { addInfo: buildTransferContent(church.slug) }) || ""}
                       alt="VietQR"
                       className="w-full h-full object-contain"
                     />
@@ -1327,7 +1337,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
                   <div className="flex-1 min-w-0 space-y-1 text-xs">
                     <div className="text-stone-400 font-sans truncate">
-                      {church.bankingConfig.bankName}
+                      {findBank(church.bankingConfig.bankName)?.shortName || church.bankingConfig.bankName}
                     </div>
                     <div className="text-sm font-bold text-[#c5a059] tracking-wider font-mono select-all truncate">
                       {church.bankingConfig.accountNumber}
@@ -2647,40 +2657,23 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                         <label className="text-xs font-serif font-bold text-stone-200">
                           Tên ngân hàng
                         </label>
-                        <select
+                        <BankSelect
                           value={profileFormData.bankName}
-                          onChange={(e) =>
-                            setProfileFormData((prev) => ({ ...prev, bankName: e.target.value }))
+                          onChange={(shortName) =>
+                            setProfileFormData((prev) => ({ ...prev, bankName: shortName }))
                           }
-                          className="w-full bg-stone-900 border border-stone-800 focus:border-[#c5a059] rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none"
-                        >
-                          <option value="MB Bank">MB Bank (Quân Đội)</option>
-                          <option value="Vietcombank">Vietcombank</option>
-                          <option value="Techcombank">Techcombank</option>
-                          <option value="ACB">ACB (Á Châu)</option>
-                          <option value="BIDV">BIDV</option>
-                          <option value="VietinBank">VietinBank</option>
-                          <option value="Agribank">Agribank</option>
-                          <option value="VPBank">VPBank</option>
-                          <option value="TPBank">TPBank</option>
-                          <option value="Sacombank">Sacombank</option>
-                          <option value="VIB">VIB</option>
-                          <option value="SHB">SHB</option>
-                          <option value="HDBank">HDBank</option>
-                          <option value="MSB">MSB</option>
-                          <option value="OCB">OCB</option>
-                          <option value="SeABank">SeABank</option>
-                        </select>
+                          className="bg-stone-900 border border-stone-800 focus:border-[#c5a059] rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none"
+                        />
                       </div>
 
                       <div className="space-y-1">
                         <label className="text-xs font-serif font-bold text-stone-200">
-                          Số tài khoản ngân hàng *
+                          Số tài khoản ngân hàng
                         </label>
                         <input
                           type="text"
-                          required
-                          placeholder="Ví dụ: 0386888999"
+                          inputMode="numeric"
+                          placeholder="Để trống nếu chưa nhận dâng hiến"
                           value={profileFormData.accountNumber}
                           onChange={(e) =>
                             setProfileFormData((prev) => ({ ...prev, accountNumber: e.target.value }))
@@ -2693,11 +2686,10 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="text-xs font-serif font-bold text-stone-200">
-                          Tên chủ tài khoản (In hoa không dấu) *
+                          Tên chủ tài khoản (In hoa không dấu)
                         </label>
                         <input
                           type="text"
-                          required
                           placeholder="Ví dụ: HOI THANH TIN LANH"
                           value={profileFormData.accountHolder}
                           onChange={(e) =>
@@ -2728,11 +2720,24 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                   </div>
 
                   {/* Live VietQR Preview */}
-                  {profileFormData.accountNumber && (
+                  {!profileFormData.accountNumber.trim() && (
+                    <p className="p-3 bg-stone-900/60 rounded-xl border border-stone-800 text-[11px] text-stone-400 leading-relaxed">
+                      Chưa có số tài khoản — nút &quot;Dâng Hiến&quot; và mã VietQR sẽ được ẩn khỏi trang
+                      của Hội Thánh cho đến khi bạn cài đặt.
+                    </p>
+                  )}
+                  {profileFormData.accountNumber.trim() && !isBankingConfigured(profileFormData) && (
+                    <p className="p-3 bg-amber-950/30 rounded-xl border border-amber-700/40 text-[11px] text-amber-300 leading-relaxed">
+                      {findBank(profileFormData.bankName)
+                        ? "Số tài khoản chưa hợp lệ."
+                        : "Vui lòng chọn ngân hàng để tạo mã VietQR."}
+                    </p>
+                  )}
+                  {isBankingConfigured(profileFormData) && (
                     <div className="p-3 bg-stone-900/90 rounded-xl border border-stone-800 flex items-center gap-3">
                       <div className="w-16 h-16 bg-white p-1 rounded-lg shrink-0 border border-stone-700 shadow flex items-center justify-center">
                         <img
-                          src={`https://img.vietqr.io/image/${profileFormData.bankName.replace(/\s+/g, "")}-${profileFormData.accountNumber}-compact2.png?amount=0&addInfo=DangHien%20${church.slug}&accountName=${encodeURIComponent(profileFormData.accountHolder || "HOI THANH")}`}
+                          src={buildVietQrImageUrl(profileFormData, { addInfo: buildTransferContent(church.slug) }) || ""}
                           alt="VietQR Preview"
                           className="w-full h-full object-contain"
                         />
@@ -2742,7 +2747,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                           Xem trước mã VietQR tự động sinh:
                         </p>
                         <p className="text-stone-300 font-mono text-[11px]">
-                          {profileFormData.bankName} • {profileFormData.accountNumber}
+                          {findBank(profileFormData.bankName)?.shortName} • {profileFormData.accountNumber}
                         </p>
                         <p className="text-stone-400 text-[10px] uppercase truncate">
                           {profileFormData.accountHolder}
