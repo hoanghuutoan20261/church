@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     await connectDB();
-    const churches = await Church.find({ isActive: true })
+    const churches = await Church.find({ isActive: true, isHidden: { $ne: true } })
       .select("slug updatedAt")
       .lean();
 

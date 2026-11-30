@@ -80,6 +80,8 @@ export async function POST(req: NextRequest) {
       accountNumber = "",
       accountHolder,
       isActive = true,
+      isHidden = false,
+      lockReason = "",
     } = body;
 
     if (!name || !slug || !streamKey) {
@@ -130,6 +132,8 @@ export async function POST(req: NextRequest) {
       streamKey: finalStreamKey,
       liveSchedule: liveSchedule.trim(),
       isActive: Boolean(isActive),
+      isHidden: Boolean(isHidden),
+      lockReason: typeof lockReason === "string" ? lockReason.trim() : "",
       themeConfig: {
         accentColor: "#c5a059",
         logoUrl: "",
@@ -205,7 +209,22 @@ export async function PUT(req: NextRequest) {
     if (updates.address !== undefined) church.address = updates.address.trim();
     if (updates.streamKey !== undefined) church.streamKey = updates.streamKey.trim();
     if (updates.liveSchedule !== undefined) church.liveSchedule = updates.liveSchedule.trim();
-    if (updates.isActive !== undefined) church.isActive = Boolean(updates.isActive);
+    if (updates.isActive !== undefined) {
+      const nextActive = Boolean(updates.isActive);
+      church.isActive = nextActive;
+      if (!nextActive && church.currentService?.isLive) {
+        church.currentService.isLive = false;
+      }
+      if (nextActive && updates.lockReason === undefined) {
+        church.lockReason = "";
+      }
+    }
+    if (updates.isHidden !== undefined) {
+      church.isHidden = Boolean(updates.isHidden);
+    }
+    if (updates.lockReason !== undefined) {
+      church.lockReason = String(updates.lockReason || "").trim();
+    }
 
     if (updates.profileConfig) {
       church.profileConfig = {

@@ -46,6 +46,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title,
       description,
+      ...(church.isHidden
+        ? { robots: { index: false, follow: false } }
+        : {}),
       keywords: [
         church.name,
         `hội thánh ${church.name}`,
@@ -93,7 +96,9 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
   const slug = params.churchSlug.toLowerCase().trim();
 
   await connectDB();
-  const churchDoc = await Church.findOne({ slug, isActive: true }).lean();
+  const rawChurchDoc = await Church.findOne({ slug }).lean();
+  const isLocked = Boolean(rawChurchDoc && rawChurchDoc.isActive === false);
+  const churchDoc = rawChurchDoc && rawChurchDoc.isActive !== false ? rawChurchDoc : null;
 
   if (!churchDoc) {
     return (
@@ -107,15 +112,30 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
         </span>
 
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-sanctuary-100 max-w-md leading-tight mb-3">
-          Không Tìm Thấy Phòng Thờ Phượng
+          {isLocked ? "Hội Thánh Hiện Đang Tạm Khóa" : "Không Tìm Thấy Phòng Thờ Phượng"}
         </h1>
 
         <p className="text-xs sm:text-sm text-sanctuary-300 max-w-md leading-relaxed mb-6 font-sans">
-          Hội Thánh với mã định danh{" "}
-          <code className="text-gold-300 font-mono bg-sanctuary-850 px-2 py-0.5 rounded border border-white/10">
-            /{slug}
-          </code>{" "}
-          hiện chưa được đăng ký trên hệ thống hoặc đã tạm dừng chương trình trực tuyến.
+          {isLocked ? (
+            <>
+              Trang Hội Thánh{" "}
+              <strong className="text-sanctuary-100">{rawChurchDoc?.name}</strong> hiện đang tạm
+              ngưng hoạt động bởi Ban Quản Trị hệ thống.
+              {rawChurchDoc?.lockReason ? (
+                <span className="block mt-2 text-gold-300 font-serif italic">
+                  Lý do: {rawChurchDoc.lockReason}
+                </span>
+              ) : null}
+            </>
+          ) : (
+            <>
+              Hội Thánh với mã định danh{" "}
+              <code className="text-gold-300 font-mono bg-sanctuary-850 px-2 py-0.5 rounded border border-white/10">
+                /{slug}
+              </code>{" "}
+              hiện chưa được đăng ký trên hệ thống hoặc đã tạm dừng chương trình trực tuyến.
+            </>
+          )}
         </p>
 
         <div className="flex flex-col sm:flex-row items-center gap-3">

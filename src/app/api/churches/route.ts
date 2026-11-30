@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search") || "";
     const denomination = searchParams.get("denomination") || "";
 
-    const query: any = { isActive: true };
+    const query: any = { isActive: true, isHidden: { $ne: true } };
 
     if (search.trim()) {
       query.name = { $regex: search.trim(), $options: "i" };

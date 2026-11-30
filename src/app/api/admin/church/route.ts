@@ -37,6 +37,19 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    if (authSession.role !== "superadmin" && church.isActive === false) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            church.lockReason?.trim()
+              ? `Hội Thánh đang bị tạm khóa: ${church.lockReason}`
+              : "Hội Thánh này hiện đang bị tạm khóa bởi Tổng Quản Trị.",
+        },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       data: church,
@@ -102,6 +115,19 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: "Không tìm thấy Hội Thánh tương ứng" },
         { status: 404 }
+      );
+    }
+
+    if (authSession.role !== "superadmin" && church.isActive === false) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            church.lockReason?.trim()
+              ? `Hội Thánh đang bị tạm khóa: ${church.lockReason}`
+              : "Hội Thánh này hiện đang bị tạm khóa bởi Tổng Quản Trị.",
+        },
+        { status: 403 }
       );
     }
 

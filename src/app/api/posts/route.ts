@@ -26,12 +26,24 @@ export async function GET(req: NextRequest) {
       .sort({ isPinned: -1, createdAt: -1 })
       .lean();
 
-    // Fetch churches to enrich post author and details
+    // Fetch churches to enrich post author and enforce hide/lock visibility
     const churches = await Church.find({}).lean();
-    const churchMap = new Map();
+    const churchMap = new Map<string, any>();
     churches.forEach((c) => churchMap.set(c.slug, c));
 
-    const enrichedPosts = posts.map((post: any) => {
+    const isPublicGlobalFeed = !churchSlug || churchSlug === "all";
+
+    const visiblePosts = posts.filter((post: any) => {
+      const church = churchMap.get(post.churchSlug);
+      if (!church) return false;
+      // Khóa Hội Thánh (isActive === false) → ẩn mọi bài viết ở cả trang chủ lẫn tường
+      if (church.isActive === false) return false;
+      // Ẩn Hội Thánh (isHidden === true) → chỉ ẩn trên bảng tin công khai, vẫn hiện khi vào link tường riêng
+      if (isPublicGlobalFeed && church.isHidden === true) return false;
+      return true;
+    });
+
+    const enrichedPosts = visiblePosts.map((post: any) => {
       const church = churchMap.get(post.churchSlug);
       return {
         ...post,

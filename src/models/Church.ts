@@ -91,6 +91,8 @@ export interface IChurch extends Document {
   liveSchedule: string;
   worshipSchedules?: IWorshipScheduleItem[];
   isActive: boolean;
+  isHidden?: boolean;
+  lockReason?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -340,6 +342,16 @@ const ChurchSchema = new Schema<IChurch>(
       default: true,
       index: true,
     },
+    isHidden: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    lockReason: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   {
     timestamps: true,
@@ -349,7 +361,8 @@ const ChurchSchema = new Schema<IChurch>(
 // Prevent mongoose model overwrite in dev reload, while refreshing if schema changed
 if (
   mongoose.models.Church &&
-  !mongoose.models.Church.schema.path("currentService.stages")
+  (!mongoose.models.Church.schema.path("currentService.stages") ||
+    !mongoose.models.Church.schema.path("isHidden"))
 ) {
   delete mongoose.models.Church;
 }

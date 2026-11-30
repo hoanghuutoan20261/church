@@ -25,6 +25,7 @@ import {
   LogOut,
   Shuffle,
   Lock,
+  Unlock,
   Mail,
   Key,
   Calendar,
@@ -76,6 +77,8 @@ interface ChurchItem {
   streamKey: string;
   liveSchedule: string;
   isActive: boolean;
+  isHidden?: boolean;
+  lockReason?: string;
   isLive?: boolean;
   viewersCount?: number;
   liveTitle?: string;
@@ -209,6 +212,9 @@ export default function SuperAdminPage() {
 
   // Reseed state
   const [isReseeding, setIsReseeding] = useState(false);
+  const [churchStatusFilter, setChurchStatusFilter] = useState<
+    "all" | "public" | "hidden" | "locked"
+  >("all");
 
   // Church Form
   const [churchForm, setChurchForm] = useState({
@@ -225,6 +231,8 @@ export default function SuperAdminPage() {
     accountNumber: "",
     accountHolder: "",
     isActive: true,
+    isHidden: false,
+    lockReason: "",
   });
 
   // Post Form
@@ -526,20 +534,73 @@ export default function SuperAdminPage() {
     }
   };
 
-  // Toggle Church Active status
+  // Toggle Church Active / Lock status (keeps all data intact)
   const handleToggleChurchActive = async (church: ChurchItem) => {
+    const isCurrentlyActive = church.isActive !== false;
+    let lockReason: string | undefined = undefined;
+
+    if (isCurrentlyActive) {
+      const reasonInput = prompt(
+        `TẠM KHÓA Hội Thánh '${church.name}' (/${church.slug})?\n\n• Ẩn khỏi trang chủ, bảng tin và tắt livestream ngay lập tức.\n• Chặn truy cập link phòng nhóm & trang quản trị.\n• Toàn bộ dữ liệu được GIỮ NGUYÊN để mở lại bất cứ lúc nào.\n\nNhập lý do khóa (có thể để trống, bấm Hủy để thôi):`,
+        church.lockReason || ""
+      );
+      if (reasonInput === null) return;
+      lockReason = reasonInput.trim();
+    } else {
+      const ok = confirm(`Mở khóa và kích hoạt lại Hội Thánh '${church.name}'?`);
+      if (!ok) return;
+      lockReason = "";
+    }
+
     try {
       const res = await fetch("/api/superadmin/churches", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           churchId: church._id,
-          isActive: !church.isActive,
+          isActive: !isCurrentlyActive,
+          lockReason,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      showNotification(`Đã ${!church.isActive ? "kích hoạt" : "tạm dừng"} ${church.name}`);
+      showNotification(
+        isCurrentlyActive
+          ? `Đã tạm khóa Hội Thánh '${church.name}' (dữ liệu vẫn được bảo toàn)`
+          : `Đã mở khóa Hội Thánh '${church.name}'`
+      );
+      loadAllData();
+    } catch (err: any) {
+      alert("Lỗi: " + err.message);
+    }
+  };
+
+  // Toggle Church Hidden status (hides from public homepage & feed, direct link & admin still work)
+  const handleToggleChurchHidden = async (church: ChurchItem) => {
+    const nextHidden = !Boolean(church.isHidden);
+    const confirmed = confirm(
+      nextHidden
+        ? `ẨN Hội Thánh '${church.name}' khỏi trang chủ công khai?\n\n• Không hiện trong danh bạ, Story và bảng tin trang chủ.\n• Không lập chỉ mục trên Google.\n• Link trực tiếp (/${church.slug}) và trang quản trị của Mục sư VẪN hoạt động bình thường.`
+        : `HIỆN công khai lại Hội Thánh '${church.name}' trên trang chủ và danh bạ?`
+    );
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch("/api/superadmin/churches", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          churchId: church._id,
+          isHidden: nextHidden,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      showNotification(
+        nextHidden
+          ? `Đã ẩn '${church.name}' khỏi trang công khai (link riêng vẫn truy cập được)`
+          : `Đã hiện công khai lại '${church.name}'`
+      );
       loadAllData();
     } catch (err: any) {
       alert("Lỗi: " + err.message);
@@ -684,6 +745,8 @@ export default function SuperAdminPage() {
             streamKey: churchForm.streamKey,
             liveSchedule: churchForm.liveSchedule,
             isActive: churchForm.isActive,
+            isHidden: churchForm.isHidden,
+            lockReason: churchForm.lockReason,
             profileConfig: {
               leadPastor: churchForm.leadPastor,
               slogan: churchForm.slogan,
@@ -814,7 +877,9 @@ export default function SuperAdminPage() {
       bankName: sanitizeBankingConfig(church.bankingConfig).bankName,
       accountNumber: sanitizeBankingConfig(church.bankingConfig).accountNumber,
       accountHolder: sanitizeBankingConfig(church.bankingConfig).accountHolder,
-      isActive: church.isActive,
+      isActive: church.isActive !== false,
+      isHidden: Boolean(church.isHidden),
+      lockReason: church.lockReason || "",
     });
     setShowChurchModal(true);
   };
@@ -822,12 +887,17 @@ export default function SuperAdminPage() {
   // Filtered churches
   const filteredChurches = churches.filter((c) => {
     const term = searchTerm.toLowerCase();
-    return (
+    const matchesSearch =
       c.name.toLowerCase().includes(term) ||
       c.slug.toLowerCase().includes(term) ||
       c.denomination.toLowerCase().includes(term) ||
-      c.address.toLowerCase().includes(term)
-    );
+      c.address.toLowerCase().includes(term);
+
+    if (!matchesSearch) return false;
+    if (churchStatusFilter === "public") return c.isActive !== false && !c.isHidden;
+    if (churchStatusFilter === "hidden") return c.isActive !== false && Boolean(c.isHidden);
+    if (churchStatusFilter === "locked") return c.isActive === false;
+    return true;
   });
 
   // Filtered posts
@@ -1344,6 +1414,8 @@ export default function SuperAdminPage() {
                     accountNumber: "",
                     accountHolder: "",
                     isActive: true,
+                    isHidden: false,
+                    lockReason: "",
                   });
                   setShowChurchModal(true);
                 }}
@@ -1393,17 +1465,17 @@ export default function SuperAdminPage() {
         {activeTab === "churches" && (
           <div className="space-y-4 animate-fadeIn">
             {/* Action Bar */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#0e131d] p-4 rounded-2xl border border-white/[0.08]">
-              <div>
-                <h3 className="font-serif text-lg font-bold text-white">
-                  Danh Sách Toàn Bộ Hội Thánh ({filteredChurches.length})
-                </h3>
-                <p className="text-xs text-sanctuary-400 font-sans">
-                  Quản lý quyền hạn, khóa luồng phát, tài khoản ngân hàng và trạng thái hoạt động
-                </p>
-              </div>
+            <div className="flex flex-col gap-3 bg-[#0e131d] p-4 rounded-2xl border border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-serif text-lg font-bold text-white">
+                    Danh Sách Toàn Bộ Hội Thánh ({filteredChurches.length})
+                  </h3>
+                  <p className="text-xs text-sanctuary-400 font-sans">
+                    Ẩn khỏi trang chủ (giữ link riêng), tạm khóa (giữ nguyên dữ liệu) hoặc quản lý luồng phát
+                  </p>
+                </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => {
                     setEditingChurch(null);
@@ -1421,6 +1493,8 @@ export default function SuperAdminPage() {
                       accountNumber: "",
                       accountHolder: "",
                       isActive: true,
+                      isHidden: false,
+                      lockReason: "",
                     });
                     setShowChurchModal(true);
                   }}
@@ -1429,6 +1503,42 @@ export default function SuperAdminPage() {
                   <Plus className="w-4 h-4" />
                   <span>Thêm Hội Thánh</span>
                 </button>
+              </div>
+
+              {/* Status Filter Pills */}
+              <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-white/[0.06] text-xs">
+                {[
+                  { id: "all", label: "Tất Cả", count: churches.length },
+                  {
+                    id: "public",
+                    label: "Công Khai",
+                    count: churches.filter((c) => c.isActive !== false && !c.isHidden).length,
+                  },
+                  {
+                    id: "hidden",
+                    label: "Đang Ẩn",
+                    count: churches.filter((c) => c.isActive !== false && Boolean(c.isHidden)).length,
+                  },
+                  {
+                    id: "locked",
+                    label: "Đã Khóa",
+                    count: churches.filter((c) => c.isActive === false).length,
+                  },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setChurchStatusFilter(tab.id as any)}
+                    className={`px-3 py-1 rounded-lg font-serif transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                      churchStatusFilter === tab.id
+                        ? "bg-gold-400 text-sanctuary-950 font-bold"
+                        : "bg-sanctuary-850 text-sanctuary-300 hover:text-white border border-white/[0.06]"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="font-mono text-[10px] opacity-80">({tab.count})</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -1493,15 +1603,35 @@ export default function SuperAdminPage() {
                           </td>
 
                           <td className="py-3.5 px-3 text-center">
-                            <button
-                              onClick={() => handleToggleChurchActive(church)}
-                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-colors ${church.isActive !== false
-                                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                                : "bg-red-500/15 text-red-400 border border-red-500/30"
-                                }`}
-                            >
-                              {church.isActive !== false ? "🟢 Hoạt Động" : "🔴 Tạm Khóa"}
-                            </button>
+                            <div className="flex flex-col items-center gap-1">
+                              {church.isActive === false ? (
+                                <span
+                                  className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30 inline-flex items-center gap-1"
+                                  title={church.lockReason || "Hội Thánh đang bị khóa truy cập"}
+                                >
+                                  <Lock className="w-3 h-3" />
+                                  <span>Đã Khóa</span>
+                                </span>
+                              ) : church.isHidden ? (
+                                <span
+                                  className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1"
+                                  title="Ẩn khỏi trang chủ công khai — vẫn vào được qua link trực tiếp"
+                                >
+                                  <EyeOff className="w-3 h-3" />
+                                  <span>Đang Ẩn</span>
+                                </span>
+                              ) : (
+                                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Công Khai</span>
+                                </span>
+                              )}
+                              {church.isActive === false && church.lockReason && (
+                                <span className="text-[10px] text-sanctuary-400 max-w-[130px] truncate" title={church.lockReason}>
+                                  {church.lockReason}
+                                </span>
+                              )}
+                            </div>
                           </td>
 
                           <td className="py-3.5 px-3 text-center">
@@ -1543,8 +1673,53 @@ export default function SuperAdminPage() {
                                 className="p-1.5 rounded-lg bg-sanctuary-850 hover:bg-sanctuary-800 text-sanctuary-300 hover:text-white"
                                 title="Xem Tường Hội Thánh"
                               >
-                                <Eye className="w-3.5 h-3.5" />
+                                <ExternalLink className="w-3.5 h-3.5" />
                               </Link>
+
+                              {/* Nút Ẩn / Hiện khỏi trang chủ công khai */}
+                              <button
+                                onClick={() => handleToggleChurchHidden(church)}
+                                disabled={church.isActive === false}
+                                className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                                  church.isHidden
+                                    ? "bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40"
+                                    : "bg-sanctuary-850 hover:bg-sanctuary-800 text-amber-400 hover:text-amber-300"
+                                }`}
+                                title={
+                                  church.isActive === false
+                                    ? "Hội Thánh đang bị khóa"
+                                    : church.isHidden
+                                    ? "Hiện công khai lại Hội Thánh trên trang chủ"
+                                    : "Ẩn Hội Thánh khỏi trang chủ (link riêng vẫn vào được)"
+                                }
+                              >
+                                {church.isHidden ? (
+                                  <Eye className="w-3.5 h-3.5" />
+                                ) : (
+                                  <EyeOff className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+
+                              {/* Nút Khóa / Mở khóa hoàn toàn (không xóa dữ liệu) */}
+                              <button
+                                onClick={() => handleToggleChurchActive(church)}
+                                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                  church.isActive === false
+                                    ? "bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40"
+                                    : "bg-amber-950/50 hover:bg-amber-900/60 text-amber-300"
+                                }`}
+                                title={
+                                  church.isActive === false
+                                    ? "Mở khóa & kích hoạt lại Hội Thánh"
+                                    : "Tạm khóa Hội Thánh (chặn truy cập, giữ nguyên dữ liệu)"
+                                }
+                              >
+                                {church.isActive === false ? (
+                                  <Unlock className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Lock className="w-3.5 h-3.5" />
+                                )}
+                              </button>
 
                               <button
                                 onClick={() => openEditChurch(church)}
@@ -2617,17 +2792,52 @@ export default function SuperAdminPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="isActiveCheck"
-                  checked={churchForm.isActive}
-                  onChange={(e) => setChurchForm({ ...churchForm, isActive: e.target.checked })}
-                  className="rounded text-gold-400"
-                />
-                <label htmlFor="isActiveCheck" className="text-white text-xs cursor-pointer">
-                  Kích hoạt trạng thái hoạt động của Hội Thánh này
+              <div className="p-3 bg-[#131926] rounded-xl border border-white/[0.06] space-y-2.5">
+                <span className="font-serif font-bold text-gold-400 text-[11px] uppercase block">
+                  Quyền Hiển Thị & Trạng Thái
+                </span>
+
+                <label htmlFor="isHiddenCheck" className="flex items-start gap-2 text-white text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="isHiddenCheck"
+                    checked={churchForm.isHidden}
+                    onChange={(e) => setChurchForm({ ...churchForm, isHidden: e.target.checked })}
+                    className="rounded text-gold-400 mt-0.5"
+                  />
+                  <span>
+                    <strong>Ẩn khỏi trang chủ công khai</strong>
+                    <span className="block text-[11px] text-sanctuary-400">
+                      Không hiện trong danh bạ & bảng tin chung, nhưng link trực tiếp và trang quản trị vẫn hoạt động.
+                    </span>
+                  </span>
                 </label>
+
+                <label htmlFor="isActiveCheck" className="flex items-start gap-2 text-white text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="isActiveCheck"
+                    checked={churchForm.isActive}
+                    onChange={(e) => setChurchForm({ ...churchForm, isActive: e.target.checked })}
+                    className="rounded text-gold-400 mt-0.5"
+                  />
+                  <span>
+                    <strong>Kích hoạt hoạt động (bỏ chọn để Tạm Khóa)</strong>
+                    <span className="block text-[11px] text-sanctuary-400">
+                      Khi tạm khóa sẽ chặn mọi truy cập và đăng nhập quản trị nhưng vẫn giữ nguyên toàn bộ dữ liệu.
+                    </span>
+                  </span>
+                </label>
+
+                {!churchForm.isActive && (
+                  <input
+                    type="text"
+                    value={churchForm.lockReason}
+                    onChange={(e) => setChurchForm({ ...churchForm, lockReason: e.target.value })}
+                    placeholder="Lý do tạm khóa (tùy chọn — hiển thị trên trang thông báo)"
+                    className="w-full bg-[#0b1018] border border-red-500/30 rounded-lg px-3 py-1.5 text-xs text-white"
+                  />
+                )}
               </div>
 
               <div className="pt-2">
