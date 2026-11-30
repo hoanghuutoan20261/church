@@ -80,9 +80,12 @@ export async function POST(req: NextRequest) {
       authorRole,
     } = body;
 
-    if (!churchSlug || (!content?.trim() && !imageUrl?.trim())) {
+    if (!churchSlug || (!content?.trim() && !imageUrl?.trim() && !videoUrl?.trim())) {
       return NextResponse.json(
-        { success: false, message: "Vui lòng nhập nội dung hoặc tải hình ảnh cho bài viết" },
+        {
+          success: false,
+          message: "Vui lòng nhập nội dung, tải hình ảnh hoặc dán liên kết video cho bài viết",
+        },
         { status: 400 }
       );
     }
@@ -127,7 +130,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const safeContent = (content || "").trim() || (title || "").trim() || `Hình ảnh sinh hoạt — ${church.name}`;
+    const safeContent =
+      (content || "").trim() ||
+      (title || "").trim() ||
+      (videoUrl?.trim()
+        ? `Video bài giảng — ${church.name}`
+        : `Hình ảnh sinh hoạt — ${church.name}`);
     let finalTitle = title?.trim();
     if (!finalTitle) {
       if (category === "announcement") finalTitle = `Thông Báo Mục Vụ - ${church.name}`;

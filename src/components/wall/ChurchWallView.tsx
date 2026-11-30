@@ -10,6 +10,7 @@ import { compressImageClient } from "@/lib/imageCompressor";
 import { AmenIcon } from "@/components/common/AmenIcon";
 import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { BankSelect } from "@/components/common/BankSelect";
+import { SermonVideoEmbed } from "@/components/common/SermonVideoEmbed";
 import {
   buildTransferContent,
   buildVietQrImageUrl,
@@ -52,6 +53,7 @@ import {
   Shield,
   Save,
   AlertCircle,
+  Search,
 } from "lucide-react";
 
 interface CommentItem {
@@ -174,7 +176,10 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
   const [posts, setPosts] = useState<WallPost[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [mobileWallTab, setMobileWallTab] = useState<"feed" | "about" | "gallery">("feed");
+  const [desktopWallTab, setDesktopWallTab] = useState<"feed" | "sermons">("feed");
+  const [mobileWallTab, setMobileWallTab] = useState<"feed" | "sermons" | "about" | "gallery">("feed");
+  const [sermonPosts, setSermonPosts] = useState<WallPost[]>([]);
+  const [sermonSearch, setSermonSearch] = useState<string>("");
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showContactModal, setShowContactModal] = useState<boolean>(false);
   const [selectedLightboxImage, setSelectedLightboxImage] = useState<{
@@ -505,8 +510,8 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPostContent.trim() && !newPostImageUrl.trim()) {
-      alert("Vui lòng nhập nội dung hoặc chọn hình ảnh cho bài viết.");
+    if (!newPostContent.trim() && !newPostImageUrl.trim() && !newPostVideoUrl.trim()) {
+      alert("Vui lòng nhập nội dung, chọn hình ảnh hoặc dán link video cho bài viết.");
       return;
     }
 
@@ -523,7 +528,9 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
           content:
             newPostContent.trim() ||
             newPostTitle.trim() ||
-            `Hình ảnh sinh hoạt — ${church.name}`,
+            (newPostVideoUrl.trim()
+              ? `Video bài giảng — ${church.name}`
+              : `Hình ảnh sinh hoạt — ${church.name}`),
           imageUrl: newPostImageUrl.trim(),
           videoUrl: newPostVideoUrl.trim(),
           isPinned: newPostIsPinned,
@@ -542,6 +549,9 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
       const json = await res.json();
       if (json.success && json.data) {
         setPosts((prev) => [json.data, ...prev]);
+        if (json.data.category === "sermon" || json.data.videoUrl?.trim()) {
+          setSermonPosts((prev) => [json.data, ...prev]);
+        }
         setShowPostComposer(false);
         setNewPostTitle("");
         setNewPostScripture("");
@@ -594,6 +604,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
       const json = await res.json();
       if (json.success) {
         setPosts((prev) => prev.filter((p) => p._id !== postId));
+        setSermonPosts((prev) => prev.filter((p) => p._id !== postId));
       } else {
         alert(json.message || "Không thể xóa bài viết");
       }
@@ -618,6 +629,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
           scriptureVerse: editingPost.scriptureVerse,
           content: editingPost.content,
           imageUrl: editingPost.imageUrl,
+          videoUrl: editingPost.videoUrl || "",
           isPinned: editingPost.isPinned,
         }),
       });
@@ -627,6 +639,17 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
         setPosts((prev) =>
           prev.map((p) => (p._id === editingPost._id ? { ...p, ...editingPost } : p))
         );
+        setSermonPosts((prev) => {
+          const isSermonNow =
+            editingPost.category === "sermon" || Boolean(editingPost.videoUrl?.trim());
+          const exists = prev.some((p) => p._id === editingPost._id);
+          if (isSermonNow) {
+            return exists
+              ? prev.map((p) => (p._id === editingPost._id ? { ...p, ...editingPost } : p))
+              : [editingPost, ...prev];
+          }
+          return prev.filter((p) => p._id !== editingPost._id);
+        });
         setEditingPost(null);
       } else {
         alert(json.message || "Lỗi khi cập nhật bài viết");
@@ -753,7 +776,13 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
         const res = await fetch(url);
         const data = await res.json();
         if (data.success && !isCancelled) {
-          setPosts(data.data || []);
+          const loaded: WallPost[] = data.data || [];
+          setPosts(loaded);
+          if (activeCategory === "all") {
+            setSermonPosts(
+              loaded.filter((p) => p.category === "sermon" || Boolean(p.videoUrl?.trim()))
+            );
+          }
         }
       } catch (err) {
         console.error("Lỗi tải bài viết tường:", err);
@@ -775,6 +804,11 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
     // Optimistic update
     setLikedPosts((prev) => ({ ...prev, [postId]: true }));
     setPosts((prev) =>
+      prev.map((p) =>
+        p._id === postId ? { ...p, likesCount: p.likesCount + 1 } : p
+      )
+    );
+    setSermonPosts((prev) =>
       prev.map((p) =>
         p._id === postId ? { ...p, likesCount: p.likesCount + 1 } : p
       )
@@ -1146,12 +1180,71 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
         </div>
       </div>
 
-      {/* 2.5 Mobile Segmented Tab Switcher (< lg) */}
-      <div className="lg:hidden max-w-6xl mx-auto px-3 sm:px-4 mt-3">
-        <div className="flex items-center bg-[#14161a] border border-stone-800 rounded-xl p-1 shadow-md">
+      {/* 2.5 Wall Section Switcher: Desktop (Bản Tin vs Kho Bài Giảng) & Mobile (4 tabs) */}
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 mt-3">
+        {/* Desktop Tab Bar (>= lg) */}
+        <div className="hidden lg:flex items-center justify-between bg-[#14161a] border border-stone-800 rounded-xl px-3 py-1.5 shadow-md">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setDesktopWallTab("feed")}
+              className={`px-3.5 py-2 rounded-lg text-xs font-serif font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                desktopWallTab === "feed"
+                  ? "bg-[#c5a059] text-stone-950 font-bold shadow-sm"
+                  : "text-stone-400 hover:text-stone-100 hover:bg-stone-850"
+              }`}
+            >
+              <Newspaper className="w-3.5 h-3.5 shrink-0" />
+              <span>Bản Tin & Giới Thiệu</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDesktopWallTab("sermons")}
+              className={`px-3.5 py-2 rounded-lg text-xs font-serif font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                desktopWallTab === "sermons"
+                  ? "bg-[#c5a059] text-stone-950 font-bold shadow-sm"
+                  : "text-stone-400 hover:text-stone-100 hover:bg-stone-850"
+              }`}
+            >
+              <Video className="w-3.5 h-3.5 shrink-0" />
+              <span>Kho Bài Giảng Video</span>
+              {sermonPosts.length > 0 && (
+                <span
+                  className={`ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                    desktopWallTab === "sermons"
+                      ? "bg-stone-950/20 text-stone-950"
+                      : "bg-stone-800 text-stone-300"
+                  }`}
+                >
+                  {sermonPosts.length}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {isAuthorizedAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setDesktopWallTab("feed");
+                setMobileWallTab("feed");
+                setNewPostCategory("sermon");
+                setShowPostComposer(true);
+              }}
+              className="px-3 py-1.5 rounded-lg bg-[#c5a059]/15 hover:bg-[#c5a059]/25 text-[#c5a059] border border-[#c5a059]/40 text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Video className="w-3.5 h-3.5 shrink-0" />
+              <span>+ Đăng Video Bài Giảng</span>
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Segmented Tab Switcher (< lg) */}
+        <div className="lg:hidden flex items-center bg-[#14161a] border border-stone-800 rounded-xl p-1 shadow-md">
           <button
             onClick={() => setMobileWallTab("feed")}
-            className={`flex-1 py-2 px-2 rounded-lg text-xs font-serif font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${mobileWallTab === "feed"
+            className={`flex-1 py-2 px-1.5 rounded-lg text-[11px] font-serif font-medium flex items-center justify-center gap-1 transition-all cursor-pointer ${mobileWallTab === "feed"
               ? "bg-[#c5a059] text-stone-950 font-bold shadow"
               : "text-stone-400 hover:text-stone-200"
               }`}
@@ -1161,8 +1254,19 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
           </button>
 
           <button
+            onClick={() => setMobileWallTab("sermons")}
+            className={`flex-1 py-2 px-1.5 rounded-lg text-[11px] font-serif font-medium flex items-center justify-center gap-1 transition-all cursor-pointer ${mobileWallTab === "sermons"
+              ? "bg-[#c5a059] text-stone-950 font-bold shadow"
+              : "text-stone-400 hover:text-stone-200"
+              }`}
+          >
+            <Video className="w-3.5 h-3.5 shrink-0" />
+            <span>Bài Giảng</span>
+          </button>
+
+          <button
             onClick={() => setMobileWallTab("about")}
-            className={`flex-1 py-2 px-2 rounded-lg text-xs font-serif font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${mobileWallTab === "about"
+            className={`flex-1 py-2 px-1.5 rounded-lg text-[11px] font-serif font-medium flex items-center justify-center gap-1 transition-all cursor-pointer ${mobileWallTab === "about"
               ? "bg-[#c5a059] text-stone-950 font-bold shadow"
               : "text-stone-400 hover:text-stone-200"
               }`}
@@ -1173,7 +1277,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
           <button
             onClick={() => setMobileWallTab("gallery")}
-            className={`flex-1 py-2 px-2 rounded-lg text-xs font-serif font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${mobileWallTab === "gallery"
+            className={`flex-1 py-2 px-1.5 rounded-lg text-[11px] font-serif font-medium flex items-center justify-center gap-1 transition-all cursor-pointer ${mobileWallTab === "gallery"
               ? "bg-[#c5a059] text-stone-950 font-bold shadow"
               : "text-stone-400 hover:text-stone-200"
               }`}
@@ -1184,8 +1288,198 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
         </div>
       </div>
 
+      {/* 2.6 Dedicated Sermon Video Library View (Kho Bài Giảng) */}
+      <div
+        className={`max-w-6xl mx-auto px-3 sm:px-4 mt-4 ${
+          mobileWallTab === "sermons" ? "block" : "hidden"
+        } ${desktopWallTab === "sermons" ? "lg:block" : "lg:hidden"}`}
+      >
+        <div className="bg-[#14161a] border border-stone-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-800 pb-4">
+            <div className="space-y-1">
+              <h2 className="font-serif text-base sm:text-lg font-bold text-stone-100 flex items-center gap-2">
+                <Video className="w-5 h-5 text-[#c5a059]" />
+                <span>Kho Bài Giảng & Video — {church.name}</span>
+              </h2>
+              <p className="text-xs text-stone-400">
+                Xem lại các bài giảng Chúa Nhật, bồi linh và chương trình thờ phượng đã phát sóng.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:w-64">
+                <Search className="w-3.5 h-3.5 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={sermonSearch}
+                  onChange={(e) => setSermonSearch(e.target.value)}
+                  placeholder="Tìm bài giảng, câu gốc..."
+                  className="w-full bg-stone-900 border border-stone-700 focus:border-[#c5a059] rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none"
+                />
+              </div>
+
+              {isAuthorizedAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDesktopWallTab("feed");
+                    setMobileWallTab("feed");
+                    setNewPostCategory("sermon");
+                    setShowPostComposer(true);
+                  }}
+                  className="lg:hidden px-3 py-1.5 rounded-lg bg-[#c5a059] text-stone-950 font-serif font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  + Đăng Video
+                </button>
+              )}
+            </div>
+          </div>
+
+          {(() => {
+            const q = sermonSearch.trim().toLowerCase();
+            const filteredSermons = sermonPosts.filter((p) => {
+              if (!q) return true;
+              return (
+                (p.title || "").toLowerCase().includes(q) ||
+                (p.content || "").toLowerCase().includes(q) ||
+                (p.scriptureVerse || "").toLowerCase().includes(q) ||
+                (p.author?.name || "").toLowerCase().includes(q)
+              );
+            });
+
+            if (filteredSermons.length === 0) {
+              return (
+                <div className="py-12 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-[#c5a059] mx-auto">
+                    <Video className="w-6 h-6" />
+                  </div>
+                  <h4 className="font-serif text-sm sm:text-base font-bold text-stone-200">
+                    {q ? "Không tìm thấy bài giảng phù hợp" : "Chưa có video bài giảng nào được đăng"}
+                  </h4>
+                  <p className="text-xs text-stone-400 max-w-md mx-auto">
+                    {isAuthorizedAdmin
+                      ? "Quý mục sư hoặc ban truyền thông có thể bấm '+ Đăng Video Bài Giảng' và dán link YouTube / Facebook để lưu lại cho tín hữu xem lại."
+                      : "Các video bài giảng mới nhất của Hội Thánh sẽ được lưu trữ tại đây."}
+                  </p>
+                  {isAuthorizedAdmin && !q && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDesktopWallTab("feed");
+                        setMobileWallTab("feed");
+                        setNewPostCategory("sermon");
+                        setShowPostComposer(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#c5a059] hover:bg-[#d6b068] text-stone-950 font-serif font-bold text-xs cursor-pointer"
+                    >
+                      <Video className="w-3.5 h-3.5" />
+                      <span>Đăng Video Bài Giảng Đầu Tiên</span>
+                    </button>
+                  )}
+                </div>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                {filteredSermons.map((post) => {
+                  const hasLiked = likedPosts[post._id];
+                  return (
+                    <article
+                      key={post._id}
+                      className="bg-stone-900/60 border border-stone-800 rounded-xl overflow-hidden flex flex-col shadow-md"
+                    >
+                      {post.videoUrl ? (
+                        <SermonVideoEmbed
+                          url={post.videoUrl}
+                          title={post.title}
+                          posterUrl={post.imageUrl}
+                          className="rounded-none border-0 border-b border-stone-800"
+                        />
+                      ) : post.imageUrl ? (
+                        <div className="aspect-video w-full bg-black overflow-hidden border-b border-stone-800">
+                          <img
+                            src={post.imageUrl}
+                            alt={post.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ) : null}
+
+                      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-stone-400">
+                            <span className="truncate font-medium">{post.author?.name || church.name}</span>
+                            <span className="shrink-0 font-mono">
+                              {new Date(post.createdAt).toLocaleDateString("vi-VN", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                              })}
+                            </span>
+                          </div>
+
+                          <h3 className="font-serif text-sm sm:text-base font-bold text-stone-100 leading-snug line-clamp-2">
+                            {post.title}
+                          </h3>
+
+                          {post.scriptureVerse && (
+                            <p className="text-[11px] text-[#c5a059] font-serif italic line-clamp-1">
+                              Kinh Thánh: {post.scriptureVerse}
+                            </p>
+                          )}
+
+                          {post.content && post.content !== post.title && (
+                            <p className="text-xs text-stone-300 line-clamp-2 leading-relaxed">
+                              {post.content}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="pt-2.5 border-t border-stone-800/80 flex items-center justify-between gap-2 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => handleLike(post._id)}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                              hasLiked
+                                ? "bg-[#c5a059]/15 text-[#c5a059] font-bold"
+                                : "text-stone-400 hover:text-stone-100 hover:bg-stone-800"
+                            }`}
+                          >
+                            <AmenIcon className="w-3.5 h-3.5" filled={hasLiked} />
+                            <span>{post.likesCount} Amen</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(
+                                `${window.location.origin}/${church.slug}?view=wall#post-${post._id}`
+                              );
+                              alert("Đã sao chép liên kết bài giảng!");
+                            }}
+                            className="inline-flex items-center gap-1 text-stone-400 hover:text-stone-100 px-2 py-1 rounded-lg hover:bg-stone-800 transition-colors cursor-pointer"
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                            <span>Chia sẻ</span>
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            );
+          })()}
+        </div>
+      </div>
+
       {/* 3. Main 2-Column Body: Left Sidebar (Info) & Right Feed (Wall Posts) */}
-      <div className="max-w-6xl mx-auto px-3 sm:px-4 mt-3 sm:mt-6">
+      <div
+        className={`max-w-6xl mx-auto px-3 sm:px-4 mt-3 sm:mt-6 ${
+          mobileWallTab === "sermons" ? "hidden" : "block"
+        } ${desktopWallTab === "sermons" ? "lg:hidden" : "lg:block"}`}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
           {/* ================= LEFT COLUMN: CHURCH ABOUT & INFO ================= */}
           <aside className={`lg:col-span-4 space-y-4 sm:space-y-5 ${mobileWallTab === "feed" ? "hidden lg:block" : "block"}`}>
@@ -1511,7 +1805,18 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
                 {/* Quick Action Buttons when collapsed */}
                 {!showPostComposer && (
-                  <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between gap-2 text-xs">
+                  <div className="pt-2 border-t border-stone-800/80 grid grid-cols-2 sm:flex items-center justify-between gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewPostCategory("sermon");
+                        setShowPostComposer(true);
+                      }}
+                      className="flex-1 py-1.5 px-2 rounded-lg bg-stone-900/60 hover:bg-stone-850 border border-stone-800 text-stone-300 font-serif flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Video className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                      <span>Video Bài Giảng</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -1520,7 +1825,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       }}
                       className="flex-1 py-1.5 px-2 rounded-lg bg-stone-900/60 hover:bg-stone-850 border border-stone-800 text-stone-300 font-serif flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Megaphone className="w-3.5 h-3.5 text-amber-400" />
+                      <Megaphone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                       <span>Thông Báo</span>
                     </button>
                     <button
@@ -1531,7 +1836,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       }}
                       className="flex-1 py-1.5 px-2 rounded-lg bg-stone-900/60 hover:bg-stone-850 border border-stone-800 text-stone-300 font-serif flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+                      <BookOpen className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                       <span>Lời Chúa</span>
                     </button>
                     <button
@@ -1542,7 +1847,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       }}
                       className="flex-1 py-1.5 px-2 rounded-lg bg-stone-900/60 hover:bg-stone-850 border border-stone-800 text-stone-300 font-serif flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <HeartHandshake className="w-3.5 h-3.5 text-emerald-400" />
+                      <HeartHandshake className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>Tĩnh Nguyện</span>
                     </button>
                   </div>
@@ -1625,15 +1930,27 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       />
                     </div>
 
-                    {/* Video / Livestream Link (Optional) */}
-                    <div>
+                    {/* Video / Sermon Link (Optional) */}
+                    <div className="space-y-2 bg-stone-900/50 p-3 rounded-xl border border-stone-800/80">
+                      <label className="text-[11px] font-serif font-bold text-stone-300 flex items-center gap-1.5">
+                        <Video className="w-3.5 h-3.5 text-[#c5a059]" />
+                        <span>Link Video Bài Giảng (YouTube, Facebook, Google Drive hoặc .mp4)</span>
+                      </label>
                       <input
                         type="url"
-                        placeholder="Link Video YouTube / Facebook (nếu có bài giảng / clip sinh hoạt)"
+                        placeholder="Dán link YouTube (youtu.be/... hoặc youtube.com/watch?v=...), Facebook Video..."
                         value={newPostVideoUrl}
                         onChange={(e) => setNewPostVideoUrl(e.target.value)}
                         className="w-full bg-stone-900/90 border border-stone-800 focus:border-[#c5a059] rounded-xl px-3.5 py-2 text-xs text-stone-200 placeholder-stone-500 focus:outline-none"
                       />
+                      {newPostVideoUrl.trim() && (
+                        <SermonVideoEmbed
+                          url={newPostVideoUrl}
+                          title={newPostTitle || "Xem trước video bài giảng"}
+                          posterUrl={newPostImageUrl}
+                          compact
+                        />
+                      )}
                     </div>
 
                     {/* Pin Checkbox & Submit */}
@@ -1667,7 +1984,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                           type="submit"
                           disabled={
                             isSubmittingPost ||
-                            (!newPostContent.trim() && !newPostImageUrl.trim())
+                            (!newPostContent.trim() && !newPostImageUrl.trim() && !newPostVideoUrl.trim())
                           }
                           className="px-5 py-2 rounded-xl bg-[#c5a059] hover:bg-[#d6b068] disabled:opacity-50 text-stone-950 font-serif font-bold text-xs sm:text-sm shadow flex items-center gap-1.5 transition-all cursor-pointer"
                         >
@@ -1849,8 +2166,20 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                         </p>
                       </div>
 
-                      {/* Attached Image */}
-                      {post.imageUrl && (
+                      {/* Embedded Sermon / Ministry Video */}
+                      {post.videoUrl && post.videoUrl.trim() && (
+                        <div className="mt-3 px-0 sm:px-5">
+                          <SermonVideoEmbed
+                            url={post.videoUrl}
+                            title={post.title}
+                            posterUrl={post.imageUrl}
+                            className="rounded-none sm:rounded-lg border-x-0 sm:border-x"
+                          />
+                        </div>
+                      )}
+
+                      {/* Attached Image (shown standalone when no video is attached) */}
+                      {post.imageUrl && !post.videoUrl?.trim() && (
                         <div
                           onClick={() =>
                             setSelectedLightboxImage({
@@ -2153,6 +2482,33 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                   aspectRatio="post"
                   presetSamples={CHRISTIAN_IMAGE_COLLECTION}
                 />
+              </div>
+
+              {/* Video Link in Edit Modal */}
+              <div className="space-y-1.5 bg-stone-900/60 p-3 rounded-xl border border-stone-800">
+                <label className="text-xs font-serif font-bold text-stone-300 flex items-center gap-1.5">
+                  <Video className="w-3.5 h-3.5 text-[#c5a059]" />
+                  <span>Link Video Bài Giảng (YouTube / Facebook / Google Drive)</span>
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..."
+                  value={editingPost.videoUrl || ""}
+                  onChange={(e) =>
+                    setEditingPost((prev) =>
+                      prev ? { ...prev, videoUrl: e.target.value } : null
+                    )
+                  }
+                  className="w-full bg-stone-900 border border-stone-800 focus:border-[#c5a059] rounded-xl px-3.5 py-2 text-xs text-stone-200 placeholder-stone-500 focus:outline-none"
+                />
+                {editingPost.videoUrl?.trim() && (
+                  <SermonVideoEmbed
+                    url={editingPost.videoUrl}
+                    title={editingPost.title}
+                    posterUrl={editingPost.imageUrl}
+                    compact
+                  />
+                )}
               </div>
 
               {/* Pin */}

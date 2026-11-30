@@ -38,6 +38,7 @@ import {
   ListOrdered,
   ArrowUp,
   ArrowDown,
+  Video,
 } from "lucide-react";
 import { HlsPlayer } from "@/components/player/HlsPlayer";
 import { WorshipProvider } from "@/context/WorshipContext";
@@ -50,6 +51,7 @@ import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { CrossIcon } from "@/components/common/CrossIcon";
 import { BankSelect } from "@/components/common/BankSelect";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { SermonVideoEmbed } from "@/components/common/SermonVideoEmbed";
 import {
   buildTransferContent,
   buildVietQrImageUrl,
@@ -336,6 +338,7 @@ export default function ChurchAdminDashboard() {
       | "fellowship",
     scriptureVerse: "",
     imageUrl: "",
+    videoUrl: "",
     isPinned: false,
   });
 
@@ -729,8 +732,13 @@ export default function ChurchAdminDashboard() {
   // Publish new post to Church Wall
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!postForm.title.trim() && !postForm.content.trim() && !postForm.imageUrl.trim()) {
-      alert("Vui lòng nhập nội dung hoặc tải hình ảnh bài viết.");
+    if (
+      !postForm.title.trim() &&
+      !postForm.content.trim() &&
+      !postForm.imageUrl.trim() &&
+      !postForm.videoUrl.trim()
+    ) {
+      alert("Vui lòng nhập nội dung, tải hình ảnh hoặc dán liên kết video bài viết.");
       return;
     }
 
@@ -739,7 +747,9 @@ export default function ChurchAdminDashboard() {
       const finalTitle =
         postForm.title.trim() ||
         postForm.content.trim().split("\n")[0].slice(0, 80) ||
-        `Hình ảnh sinh hoạt — ${church?.name || "Hội Thánh"}`;
+        (postForm.videoUrl.trim()
+          ? `Video bài giảng — ${church?.name || "Hội Thánh"}`
+          : `Hình ảnh sinh hoạt — ${church?.name || "Hội Thánh"}`);
       const finalContent = postForm.content.trim() || finalTitle;
 
       const res = await fetch("/api/posts", {
@@ -752,6 +762,7 @@ export default function ChurchAdminDashboard() {
           category: postForm.category,
           scriptureVerse: postForm.scriptureVerse,
           imageUrl: postForm.imageUrl,
+          videoUrl: postForm.videoUrl.trim(),
           isPinned: postForm.isPinned,
           authorName: currentUser?.fullName || church?.name || "Ban Quản Trị",
           authorRole:
@@ -770,6 +781,7 @@ export default function ChurchAdminDashboard() {
           category: "announcement",
           scriptureVerse: "",
           imageUrl: "",
+          videoUrl: "",
           isPinned: false,
         });
         setSaveSuccess("Đã đăng bài viết lên Tường Hội Thánh thành công!");
@@ -2574,12 +2586,37 @@ export default function ChurchAdminDashboard() {
                         />
                       </div>
 
+                      {/* Video Bài Giảng Link (YouTube / Facebook / Google Drive / MP4) */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-stone-300 font-medium flex items-center gap-1.5">
+                          <Video className="w-3.5 h-3.5 text-[#c5a059]" />
+                          <span>Link Video Bài Giảng (YouTube, Facebook, Google Drive — Tùy chọn):</span>
+                        </label>
+                        <input
+                          type="url"
+                          value={postForm.videoUrl}
+                          onChange={(e) =>
+                            setPostForm({ ...postForm, videoUrl: e.target.value })
+                          }
+                          placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..."
+                          className="w-full bg-[#14161a] border border-stone-700 rounded-lg px-3 py-2 text-xs text-stone-100 focus:outline-none focus:border-[#c5a059]"
+                        />
+                        {postForm.videoUrl.trim() && (
+                          <SermonVideoEmbed
+                            url={postForm.videoUrl}
+                            title={postForm.title || "Xem trước video bài giảng"}
+                            posterUrl={postForm.imageUrl}
+                            compact
+                          />
+                        )}
+                      </div>
+
                       {/* Image Upload Box with WebP compression */}
                       <ImageUploadBox
                         type="post"
                         value={postForm.imageUrl}
                         onChange={(url) => setPostForm({ ...postForm, imageUrl: url })}
-                        label="Hình Ảnh Đính Kèm Bài Viết"
+                        label="Hình Ảnh Đính Kèm / Ảnh Bìa Video (Tùy chọn)"
                       />
 
                       <div className="flex items-center gap-2 pt-1">
@@ -2702,7 +2739,16 @@ export default function ChurchAdminDashboard() {
                               {post.content}
                             </p>
 
-                            {post.imageUrl && (
+                            {post.videoUrl && (
+                              <SermonVideoEmbed
+                                url={post.videoUrl}
+                                title={post.title}
+                                posterUrl={post.imageUrl}
+                                compact
+                              />
+                            )}
+
+                            {post.imageUrl && !post.videoUrl && (
                               <div className="rounded-lg overflow-hidden border border-stone-800 bg-stone-950 max-h-40">
                                 <img
                                   src={post.imageUrl}

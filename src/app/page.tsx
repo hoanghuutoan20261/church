@@ -53,6 +53,7 @@ import {
   EyeOff,
   Flag,
   Palette,
+  Video,
 } from "lucide-react";
 import { ImageUploadBox } from "@/components/common/ImageUploadBox";
 import { AmenIcon } from "@/components/common/AmenIcon";
@@ -60,6 +61,7 @@ import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { ScriptureCardModal } from "@/components/modals/ScriptureCardModal";
 import { BankSelect } from "@/components/common/BankSelect";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { SermonVideoEmbed } from "@/components/common/SermonVideoEmbed";
 
 interface ChurchItem {
   _id: string;
@@ -123,6 +125,8 @@ interface FeedPost {
   scriptureVerse?: string;
   mediaType: "video" | "image" | "scripture" | string;
   mediaUrl?: string;
+  videoUrl?: string;
+  imageUrl?: string;
   isLive?: boolean;
   viewersCount?: number;
   speaker?: string;
@@ -490,7 +494,9 @@ export default function ChurchDirectoryPage() {
               content: p.content,
               scriptureVerse: p.scriptureVerse,
               mediaType,
-              mediaUrl: p.videoUrl || p.imageUrl,
+              mediaUrl: p.imageUrl || p.videoUrl,
+              videoUrl: p.videoUrl || "",
+              imageUrl: p.imageUrl || "",
               isLive: Boolean(p.isLive),
               viewersCount: p.viewersCount || 0,
               speaker: p.author?.name || "Mục sư Quản Nhiệm",
@@ -826,8 +832,9 @@ export default function ChurchDirectoryPage() {
         : churches[0]?.slug || "");
 
     const contentToUse = customPayload ? customPayload.content.trim() : composerText.trim();
-    if (!contentToUse) {
-      alert("Vui lòng nhập nội dung bài viết.");
+    const hasMedia = Boolean(customPayload?.imageUrl?.trim() || customPayload?.videoUrl?.trim());
+    if (!contentToUse && !hasMedia) {
+      alert("Vui lòng nhập nội dung, tải hình ảnh hoặc dán liên kết video bài giảng.");
       return;
     }
 
@@ -2090,8 +2097,22 @@ export default function ChurchDirectoryPage() {
                           </p>
                         </div>
 
-                        {/* Post Media: Video / Scripture / Image */}
-                        {post.mediaType === "video" && (
+                        {/* Post Media: Embedded Sermon Video / Live Card / Scripture / Image */}
+                        {post.videoUrl ? (
+                          <div className="px-0 sm:px-4 py-1.5 space-y-2">
+                            {post.scriptureVerse && (
+                              <div className="mx-3 sm:mx-0 px-3 py-2 rounded-lg bg-sanctuary-850/80 border-l-2 border-gold-400 text-xs font-serif italic text-sanctuary-200">
+                                Kinh Thánh: &ldquo;{post.scriptureVerse}&rdquo;
+                              </div>
+                            )}
+                            <SermonVideoEmbed
+                              url={post.videoUrl}
+                              title={post.title || `Bài giảng — ${post.churchName}`}
+                              posterUrl={post.imageUrl}
+                              className="rounded-none sm:rounded-xl border-x-0 sm:border-x"
+                            />
+                          </div>
+                        ) : post.mediaType === "video" ? (
                           <div data-keep-dark className="relative aspect-video w-full bg-black overflow-hidden group">
                             <img
                               src={post.mediaUrl}
@@ -2140,9 +2161,7 @@ export default function ChurchDirectoryPage() {
                               </Link>
                             </div>
                           </div>
-                        )}
-
-                        {post.scriptureVerse ? (
+                        ) : post.scriptureVerse ? (
                           /* Breathtaking Sacred Scripture Art Banner */
                           <div className="px-3 sm:px-4 py-2">
                             <div data-keep-dark className="relative rounded-2xl overflow-hidden border border-gold-400/40 shadow-2xl group transition-all duration-300 hover:border-gold-400/70 select-none">
@@ -3548,10 +3567,12 @@ export default function ChurchDirectoryPage() {
               {/* Content */}
               <div className="space-y-1">
                 <label className="text-sanctuary-200 font-medium">
-                  Nội Dung Bài Viết <span className="text-gold-400">*</span>
+                  Nội Dung Bài Viết{" "}
+                  <span className="text-sanctuary-500 font-normal">
+                    (Tùy chọn nếu đã đính kèm video/ảnh)
+                  </span>
                 </label>
                 <textarea
-                  required
                   rows={4}
                   value={pastorPostForm.content}
                   onChange={(e) => setPastorPostForm({ ...pastorPostForm, content: e.target.value })}
@@ -3560,12 +3581,42 @@ export default function ChurchDirectoryPage() {
                 />
               </div>
 
+              {/* Video Bài Giảng (YouTube / Facebook / Google Drive) */}
+              <div className="space-y-1.5">
+                <label className="text-sanctuary-200 font-medium flex items-center gap-1.5">
+                  <Video className="w-3.5 h-3.5 text-gold-400" />
+                  <span>
+                    Link Video Bài Giảng{" "}
+                    <span className="text-sanctuary-500 font-normal">
+                      (YouTube, Facebook, Google Drive — Tùy chọn)
+                    </span>
+                  </span>
+                </label>
+                <input
+                  type="url"
+                  value={pastorPostForm.videoUrl}
+                  onChange={(e) =>
+                    setPastorPostForm({ ...pastorPostForm, videoUrl: e.target.value })
+                  }
+                  placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..."
+                  className="w-full bg-[#131926] border border-white/10 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-gold-400"
+                />
+                {pastorPostForm.videoUrl.trim() && (
+                  <SermonVideoEmbed
+                    url={pastorPostForm.videoUrl}
+                    title={pastorPostForm.title || "Xem trước video bài giảng"}
+                    posterUrl={pastorPostForm.imageUrl}
+                    compact
+                  />
+                )}
+              </div>
+
               {/* Image Upload Component with WebP compression */}
               <ImageUploadBox
                 type="post"
                 value={pastorPostForm.imageUrl}
                 onChange={(url) => setPastorPostForm({ ...pastorPostForm, imageUrl: url })}
-                label="Hình Ảnh Minh Họa Bài Viết"
+                label="Hình Ảnh Minh Họa / Ảnh Bìa Video (Tùy chọn)"
               />
 
               {/* Buttons */}
@@ -3579,7 +3630,12 @@ export default function ChurchDirectoryPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isPublishingPastorPost || !pastorPostForm.content.trim()}
+                  disabled={
+                    isPublishingPastorPost ||
+                    (!pastorPostForm.content.trim() &&
+                      !pastorPostForm.imageUrl.trim() &&
+                      !pastorPostForm.videoUrl.trim())
+                  }
                   className="flex-[2] py-2.5 bg-gradient-to-r from-gold-400 to-amber-400 hover:from-gold-300 hover:to-amber-300 disabled:opacity-40 text-sanctuary-950 font-bold text-xs rounded-xl transition-all shadow-candle flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   {isPublishingPastorPost ? (

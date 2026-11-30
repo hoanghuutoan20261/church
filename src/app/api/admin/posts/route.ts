@@ -103,7 +103,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { postId, isPinned, title, content, category, scriptureVerse, imageUrl } = body;
+    const { postId, isPinned, title, content, category, scriptureVerse, imageUrl, videoUrl } = body;
 
     if (!postId) {
       return NextResponse.json(
@@ -121,6 +121,7 @@ export async function PATCH(req: NextRequest) {
     if (category) updateFields.category = category;
     if (scriptureVerse !== undefined) updateFields.scriptureVerse = scriptureVerse.trim();
     if (imageUrl !== undefined) updateFields.imageUrl = imageUrl.trim();
+    if (videoUrl !== undefined) updateFields.videoUrl = videoUrl.trim();
 
     const updateQuery =
       authUser.role === "superadmin"
