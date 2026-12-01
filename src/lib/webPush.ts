@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { connectDB } from "@/lib/mongoose";
 import { PushSubscriptionModel } from "@/models/PushSubscription";
 
