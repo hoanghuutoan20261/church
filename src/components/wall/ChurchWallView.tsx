@@ -11,6 +11,7 @@ import { AmenIcon } from "@/components/common/AmenIcon";
 import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { BankSelect } from "@/components/common/BankSelect";
 import { SermonVideoEmbed } from "@/components/common/SermonVideoEmbed";
+import { ChurchFollowButton } from "@/components/common/ChurchFollowButton";
 import {
   buildTransferContent,
   buildVietQrImageUrl,
@@ -1106,9 +1107,18 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
                 <div
                   className={`grid ${
-                    isBankingConfigured(church.bankingConfig) ? "grid-cols-3" : "grid-cols-2"
+                    isBankingConfigured(church.bankingConfig) ? "grid-cols-2" : "grid-cols-3"
                   } sm:flex items-center gap-1.5`}
                 >
+                  <ChurchFollowButton
+                    churchSlug={church.slug}
+                    churchName={church.name}
+                    address={church.address}
+                    liveSchedule={church.liveSchedule}
+                    variant="toolbar"
+                    className="w-full sm:w-auto"
+                  />
+
                   <button
                     onClick={() => openModal("prayer")}
                     className="h-9 px-3 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 hover:border-stone-600 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"

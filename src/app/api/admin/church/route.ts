@@ -4,6 +4,7 @@ import { Church } from "@/models/Church";
 import { getAuthUser } from "@/lib/auth";
 import { realtimeHub } from "@/lib/realtimeHub";
 import { normalizeBankingInput } from "@/lib/vietnamBanks";
+import { sendPushToChurchFollowers } from "@/lib/webPush";
 
 export const dynamic = "force-dynamic";
 
@@ -145,6 +146,8 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    const wasLive = Boolean(church.currentService?.isLive);
+
     if (currentService) {
       church.currentService = {
         title: currentService.title ?? church.currentService?.title ?? "",
@@ -252,6 +255,18 @@ export async function PUT(req: NextRequest) {
         });
       } catch (e) {
         console.warn("Lỗi phát sóng trạng thái buổi nhóm trực tiếp:", e);
+      }
+
+      // Send Web Push notification to followers when transitioning from Off-Air to Live
+      if (!wasLive && Boolean(church.currentService.isLive)) {
+        sendPushToChurchFollowers(church.slug, {
+          title: `${church.name} đang phát sóng trực tiếp!`,
+          body:
+            church.currentService.title?.trim() ||
+            "Lễ Thờ Phượng trực tuyến vừa bắt đầu. Kính mời quý con cái Chúa hiệp ý tham dự!",
+          url: `/${church.slug}?view=sanctuary`,
+          tag: `live-${church.slug}`,
+        }).catch((e) => console.warn("Lỗi gửi thông báo đẩy Go-Live:", e));
       }
     }
 

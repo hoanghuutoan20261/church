@@ -39,10 +39,13 @@ import {
   ArrowUp,
   ArrowDown,
   Video,
+  FileSpreadsheet,
+  BellRing,
 } from "lucide-react";
 import { HlsPlayer } from "@/components/player/HlsPlayer";
 import { WorshipProvider } from "@/context/WorshipContext";
 import { AdminLyricsPresenter } from "@/components/admin/AdminLyricsPresenter";
+import { AdminMonthlyReport } from "@/components/admin/AdminMonthlyReport";
 import { getChurchAvatar } from "@/lib/churchAvatar";
 import { ImageUploadBox } from "@/components/common/ImageUploadBox";
 import { AmenIcon } from "@/components/common/AmenIcon";
@@ -276,7 +279,7 @@ export default function ChurchAdminDashboard() {
   const [church, setChurch] = useState<ChurchConfig | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<
-    "stream" | "sermon" | "lyrics" | "prayers" | "salvations" | "chat" | "wall" | "settings"
+    "stream" | "sermon" | "lyrics" | "prayers" | "salvations" | "chat" | "wall" | "settings" | "report"
   >("stream");
 
   // Form states
@@ -300,6 +303,7 @@ export default function ChurchAdminDashboard() {
   const [isSavingStream, setIsSavingStream] = useState(false);
   const [streamSaveSuccess, setStreamSaveSuccess] = useState("");
   const [isProbingObs, setIsProbingObs] = useState(false);
+  const [isSendingPushReminder, setIsSendingPushReminder] = useState(false);
 
   const [bankForm, setBankForm] = useState({
     bankName: "",
@@ -532,6 +536,41 @@ export default function ChurchAdminDashboard() {
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  // Send 15-minute pre-service Web Push notification to followers
+  const handleSendPreServicePush = async () => {
+    if (!church) return;
+    if (
+      !confirm(
+        `Gửi thông báo nhắc lịch nhóm (trước 15 phút) đến tất cả tín hữu đã bật theo dõi ${church.name}?`
+      )
+    ) {
+      return;
+    }
+    setIsSendingPushReminder(true);
+    try {
+      const res = await fetch("/api/admin/push/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          churchSlug: church.slug,
+          minutesBefore: 15,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSaveSuccess(data.message || "Đã gửi thông báo nhắc lịch nhóm!");
+        setTimeout(() => setSaveSuccess(""), 6000);
+      } else {
+        alert(data.error || "Không thể gửi thông báo nhắc lịch.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Lỗi kết nối khi gửi thông báo đẩy.");
+    } finally {
+      setIsSendingPushReminder(false);
     }
   };
 
@@ -1187,6 +1226,17 @@ export default function ChurchAdminDashboard() {
                 <CreditCard className="w-4 h-4 shrink-0 text-[#c5a059]" />
                 <span>8. Dâng Hiến & Cài Đặt</span>
               </button>
+
+              <button
+                onClick={() => setActiveTab("report")}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-medium transition-all text-left ${activeTab === "report"
+                  ? "bg-[#c5a059]/15 text-[#c5a059] border border-[#c5a059]/40 font-semibold shadow-sm"
+                  : "text-stone-300 hover:bg-stone-850 hover:text-stone-100 border border-transparent"
+                  }`}
+              >
+                <FileSpreadsheet className="w-4 h-4 shrink-0 text-[#c5a059]" />
+                <span>9. Báo Cáo Mục Vụ</span>
+              </button>
             </nav>
 
             <div className="pt-6">
@@ -1243,7 +1293,20 @@ export default function ChurchAdminDashboard() {
                     </p>
                   </div>
 
-                  <div className="shrink-0 flex items-center gap-2">
+                  <div className="shrink-0 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={isSendingPushReminder}
+                      onClick={handleSendPreServicePush}
+                      className="w-full sm:w-auto justify-center px-3.5 py-2 rounded-lg bg-[#c5a059]/15 hover:bg-[#c5a059]/25 text-[#c5a059] border border-[#c5a059]/40 font-serif font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                      title="Gửi thông báo đẩy (Web Push) nhắc giờ nhóm trước 15 phút tới tín hữu đã theo dõi"
+                    >
+                      <BellRing className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {isSendingPushReminder ? "Đang gửi nhắc..." : "Nhắc Giờ Nhóm (15p)"}
+                      </span>
+                    </button>
+
                     {serviceForm.isLive ? (
                       <button
                         onClick={() => {
@@ -3248,6 +3311,11 @@ export default function ChurchAdminDashboard() {
                   </div>
                 </div>
               </form>
+            )}
+
+            {/* ================= TAB 9: BÁO CÁO MỤC VỤ HÀNG THÁNG ================= */}
+            {activeTab === "report" && (
+              <AdminMonthlyReport churchSlug={church?.slug} />
             )}
           </main>
         </div>

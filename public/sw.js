@@ -1,5 +1,5 @@
 // Church Online Vietnam - Progressive Web App Service Worker
-const CACHE_NAME = "church-pwa-v4";
+const CACHE_NAME = "church-pwa-v5";
 
 const PRECACHE_ASSETS = [
   "/",
@@ -102,4 +102,56 @@ self.addEventListener("fetch", (event) => {
         })
     );
   }
+});
+
+// 4. Web Push Notification Handler (Nhắc lịch nhóm & Phát sóng Live)
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "Hội Thánh Tin Lành Việt Nam",
+    body: "Hội Thánh bạn theo dõi sắp bắt đầu buổi thờ phượng trực tuyến.",
+    url: "/",
+    tag: "church-notification",
+    icon: "/icon-192x192.png",
+    badge: "/favicon-32x32.png",
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    } catch {
+      payload.body = event.data.text();
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon || "/icon-192x192.png",
+      badge: payload.badge || "/favicon-32x32.png",
+      tag: payload.tag || "church-notification",
+      renotify: true,
+      vibrate: [120, 60, 120],
+      data: { url: payload.url || "/" },
+    })
+  );
+});
+
+// 5. Notification Click Handler: Open or Focus Sanctuary Page
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.includes(targetUrl) && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
 });

@@ -3,6 +3,7 @@
 import React from "react";
 import { useWorship } from "@/context/WorshipContext";
 import { AmbientHymnPlayer } from "@/components/sanctuary/AmbientHymnPlayer";
+import { ChurchFollowButton } from "@/components/common/ChurchFollowButton";
 import { isBankingConfigured } from "@/lib/vietnamBanks";
 import {
   Church as ChurchIcon,
@@ -120,7 +121,16 @@ export const SanctuaryWaitingRoom: React.FC = () => {
         </div>
 
         {/* Quick actions while waiting */}
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+          <ChurchFollowButton
+            churchSlug={church.slug}
+            churchName={church.name}
+            address={church.address}
+            liveSchedule={church.liveSchedule}
+            variant="waiting-room"
+            className="flex-1 sm:flex-initial"
+          />
+
           <button
             onClick={() => openModal("prayer")}
             className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded bg-stone-850 hover:bg-stone-800 text-stone-300 border border-white/10 hover:border-[#c5a059]/40 text-[11px] sm:text-xs transition-colors cursor-pointer"

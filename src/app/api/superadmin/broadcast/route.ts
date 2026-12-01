@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongoose";
 import { Church } from "@/models/Church";
 import { requireSuperadmin } from "@/lib/superadminAuth";
 import { realtimeHub } from "@/lib/realtimeHub";
+import { sendPushToChurchFollowers } from "@/lib/webPush";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,8 @@ export async function POST(req: NextRequest) {
       };
     }
 
+    const wasLive = Boolean(church.currentService?.isLive);
+
     if (action === "start") {
       church.currentService.isLive = true;
       if (title) church.currentService.title = title.trim();
@@ -75,6 +78,17 @@ export async function POST(req: NextRequest) {
         });
       } catch (e) {
         console.warn("Lỗi phát sóng trạng thái buổi nhóm trực tiếp từ Superadmin:", e);
+      }
+
+      if (action === "start" && !wasLive && Boolean(church.currentService.isLive)) {
+        sendPushToChurchFollowers(church.slug, {
+          title: `${church.name} đang phát sóng trực tiếp!`,
+          body:
+            church.currentService.title?.trim() ||
+            "Lễ Thờ Phượng trực tuyến vừa bắt đầu. Kính mời quý con cái Chúa hiệp ý tham dự!",
+          url: `/${church.slug}?view=sanctuary`,
+          tag: `live-${church.slug}`,
+        }).catch((e) => console.warn("Lỗi gửi thông báo đẩy Go-Live (Superadmin):", e));
       }
     }
 

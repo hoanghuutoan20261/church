@@ -62,6 +62,8 @@ import { ScriptureCardModal } from "@/components/modals/ScriptureCardModal";
 import { BankSelect } from "@/components/common/BankSelect";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { SermonVideoEmbed } from "@/components/common/SermonVideoEmbed";
+import { BibleReadingPlanView } from "@/components/bible/BibleReadingPlanView";
+import { ChurchMapDirectory } from "@/components/churches/ChurchMapDirectory";
 
 interface ChurchItem {
   _id: string;
@@ -311,7 +313,7 @@ export default function ChurchDirectoryPage() {
   const [churches, setChurches] = useState<ChurchItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [navTab, setNavTab] = useState<"feed" | "sanctuary" | "churches" | "prayers">("feed");
+  const [navTab, setNavTab] = useState<"feed" | "sanctuary" | "churches" | "bible" | "prayers">("feed");
   const [feedPosts, setFeedPosts] = useState<FeedPost[]>(INITIAL_FEED_POSTS);
   const [loadingPosts, setLoadingPosts] = useState<boolean>(true);
   const [feedCategoryFilter, setFeedCategoryFilter] = useState<string>("all");
@@ -332,7 +334,6 @@ export default function ChurchDirectoryPage() {
     videoUrl: "",
     churchSlug: "",
   });
-  const [favorites, setFavorites] = useState<string[]>([]);
   const [showRegisterModal, setShowRegisterModal] = useState<boolean>(false);
   const [showPrayerModal, setShowPrayerModal] = useState<boolean>(false);
   const [prayerForm, setPrayerForm] = useState({
@@ -944,24 +945,6 @@ export default function ChurchDirectoryPage() {
     }
   };
 
-  // Toggle favorite church
-  const toggleFavorite = (slug: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    let updated: string[];
-    if (favorites.includes(slug)) {
-      updated = favorites.filter((s) => s !== slug);
-    } else {
-      updated = [...favorites, slug];
-    }
-    setFavorites(updated);
-    try {
-      localStorage.setItem("sanctuary_favorites", JSON.stringify(updated));
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   // Filter churches
   const [denominationFilter, setDenominationFilter] = useState<string>("all");
 
@@ -1110,10 +1093,10 @@ export default function ChurchDirectoryPage() {
         </div>
 
         {/* Center: Facebook-style Primary Navigation Icon Tabs (Desktop Only) */}
-        <nav className="hidden md:flex items-center justify-center gap-1 sm:gap-2 flex-1 max-w-md mx-2">
+        <nav className="hidden md:flex items-center justify-center gap-1 sm:gap-1.5 flex-1 max-w-lg mx-2">
           <button
             onClick={() => setNavTab("feed")}
-            className={`flex items-center justify-center h-10 px-4 sm:px-6 rounded-xl transition-all relative ${navTab === "feed"
+            className={`flex items-center justify-center h-10 px-4 sm:px-5 rounded-xl transition-all relative ${navTab === "feed"
               ? "text-gold-400 bg-gold-400/10"
               : "text-sanctuary-400 hover:text-sanctuary-100 hover:bg-sanctuary-850"
               }`}
@@ -1127,7 +1110,7 @@ export default function ChurchDirectoryPage() {
 
           <button
             onClick={() => setNavTab("sanctuary")}
-            className={`flex items-center justify-center h-10 px-4 sm:px-6 rounded-xl transition-all relative ${navTab === "sanctuary"
+            className={`flex items-center justify-center h-10 px-4 sm:px-5 rounded-xl transition-all relative ${navTab === "sanctuary"
               ? "text-gold-400 bg-gold-400/10"
               : "text-sanctuary-400 hover:text-sanctuary-100 hover:bg-sanctuary-850"
               }`}
@@ -1146,11 +1129,11 @@ export default function ChurchDirectoryPage() {
 
           <button
             onClick={() => setNavTab("churches")}
-            className={`flex items-center justify-center h-10 px-4 sm:px-6 rounded-xl transition-all relative ${navTab === "churches"
+            className={`flex items-center justify-center h-10 px-4 sm:px-5 rounded-xl transition-all relative ${navTab === "churches"
               ? "text-gold-400 bg-gold-400/10"
               : "text-sanctuary-400 hover:text-sanctuary-100 hover:bg-sanctuary-850"
               }`}
-            title="Danh Bạ Hội Thánh"
+            title="Bản Đồ & Danh Bạ Hội Thánh Gần Tôi"
           >
             <Building2 className="w-5 h-5" />
             {navTab === "churches" && (
@@ -1159,8 +1142,22 @@ export default function ChurchDirectoryPage() {
           </button>
 
           <button
+            onClick={() => setNavTab("bible")}
+            className={`flex items-center justify-center h-10 px-4 sm:px-5 rounded-xl transition-all relative ${navTab === "bible"
+              ? "text-gold-400 bg-gold-400/10"
+              : "text-sanctuary-400 hover:text-sanctuary-100 hover:bg-sanctuary-850"
+              }`}
+            title="Kế Hoạch Đọc Kinh Thánh Hằng Ngày"
+          >
+            <BookOpen className="w-5 h-5" />
+            {navTab === "bible" && (
+              <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-gold-400 rounded-full" />
+            )}
+          </button>
+
+          <button
             onClick={() => setNavTab("prayers")}
-            className={`flex items-center justify-center h-10 px-4 sm:px-6 rounded-xl transition-all relative ${navTab === "prayers"
+            className={`flex items-center justify-center h-10 px-4 sm:px-5 rounded-xl transition-all relative ${navTab === "prayers"
               ? "text-gold-400 bg-gold-400/10"
               : "text-sanctuary-400 hover:text-sanctuary-100 hover:bg-sanctuary-850"
               }`}
@@ -1374,16 +1371,39 @@ export default function ChurchDirectoryPage() {
             </button>
 
             <button
-              onClick={() => setNavTab("churches")}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-serif font-medium transition-colors text-left ${navTab === "churches"
+              onClick={() => setNavTab("bible")}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-serif font-medium transition-colors text-left ${navTab === "bible"
                 ? "bg-sanctuary-850 text-gold-300 border border-gold-400/20"
                 : "text-sanctuary-300 hover:bg-sanctuary-850/60 hover:text-white"
                 }`}
             >
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-                <Building2 className="w-4 h-4" />
+              <div className="flex items-center gap-3">
+                <div className="w-7 h-7 rounded-lg bg-gold-400/15 flex items-center justify-center text-gold-400">
+                  <BookOpen className="w-4 h-4" />
+                </div>
+                <span className="text-sm">Đọc Kinh Thánh 1 Năm</span>
               </div>
-              <span className="text-sm">Khám Phá Các Hội Thánh</span>
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-sans bg-gold-400/15 text-gold-300 border border-gold-400/30">
+                Mỗi ngày
+              </span>
+            </button>
+
+            <button
+              onClick={() => setNavTab("churches")}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-serif font-medium transition-colors text-left ${navTab === "churches"
+                ? "bg-sanctuary-850 text-gold-300 border border-gold-400/20"
+                : "text-sanctuary-300 hover:bg-sanctuary-850/60 hover:text-white"
+                }`}
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <span className="text-sm">Bản Đồ & Hội Thánh</span>
+              </div>
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-sans bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Gần tôi
+              </span>
             </button>
 
             <button
@@ -1487,7 +1507,11 @@ export default function ChurchDirectoryPage() {
         {/* ----------------------------------------------------------------------- */}
         {/* 2.2 CENTER COLUMN: THE SACRED NEWSFEED & STORIES CAROUSEL                */}
         {/* ----------------------------------------------------------------------- */}
-        <main className="flex-1 max-w-2xl mx-auto w-full space-y-4">
+        <main
+          className={`flex-1 mx-auto w-full space-y-4 ${
+            navTab === "churches" || navTab === "bible" ? "max-w-4xl" : "max-w-2xl"
+          }`}
+        >
           {/* TAB 1: BẢNG TIN (THE MAIN FACEBOOK-STYLE FEED) */}
           {navTab === "feed" && (
             <>
@@ -2508,7 +2532,7 @@ export default function ChurchDirectoryPage() {
             </div>
           )}
 
-          {/* TAB 3: KHÁM PHÁ CÁC HỘI THÁNH (REDESIGNED) */}
+          {/* TAB 3: BẢN ĐỒ & KHÁM PHÁ CÁC HỘI THÁNH GẦN TÔI */}
           {navTab === "churches" && (
             <div className="space-y-4">
               {/* Directory Header & Denomination Filter Bar */}
@@ -2516,25 +2540,34 @@ export default function ChurchDirectoryPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-gold-400 text-[11px] font-serif uppercase tracking-wider font-bold">
-                      <Building2 className="w-3.5 h-3.5" />
-                      <span>Mạng Lưới Hội Thánh Trực Tuyến</span>
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>Bản Đồ Điểm Nhóm & Hội Thánh Toàn Quốc</span>
                     </div>
                     <h3 className="font-serif text-lg sm:text-xl font-bold text-white mt-0.5">
                       Khám Phá Các Hội Thánh ({filteredChurches.length})
                     </h3>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setShowRegisterModal(true)}
-                    className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-gold-400 hover:bg-gold-500 text-sanctuary-950 font-serif font-bold text-xs flex items-center gap-1.5 shadow-candle transition-all cursor-pointer shrink-0"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Đăng Ký Hội Thánh Mới</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                    <Link
+                      href="/ban-do"
+                      className="px-3 py-2 rounded-xl bg-sanctuary-850 hover:bg-sanctuary-800 text-sanctuary-200 hover:text-gold-300 border border-white/10 font-serif font-semibold text-xs inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-gold-400" />
+                      <span>Mở Bản Đồ Toàn Trang</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setShowRegisterModal(true)}
+                      className="px-3.5 py-2 rounded-xl bg-gold-400 hover:bg-gold-500 text-sanctuary-950 font-serif font-bold text-xs flex items-center gap-1.5 shadow-candle transition-all cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Đăng Ký Hội Thánh Mới</span>
+                    </button>
+                  </div>
                 </div>
 
-                {/* Search & Denomination Filter Pills */}
+                {/* Denomination Filter Pills */}
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   {[
                     { id: "all", label: "Tất cả Hệ phái" },
@@ -2559,204 +2592,27 @@ export default function ChurchDirectoryPage() {
                 </div>
               </div>
 
-              {/* Churches Grid */}
-              {filteredChurches.length === 0 ? (
-                <div className="bg-sanctuary-900 border border-white/[0.08] rounded-2xl p-8 text-center space-y-2">
-                  <Building2 className="w-8 h-8 text-sanctuary-500 mx-auto" />
-                  <p className="font-serif text-sm text-sanctuary-300">
-                    Không tìm thấy Hội Thánh nào phù hợp với bộ lọc hiện tại.
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {filteredChurches.map((church) => {
-                    const isLive = Boolean(church.currentService?.isLive);
-                    const isFav = favorites.includes(church.slug);
-                    const coverUrl =
-                      church.profileConfig?.coverImageUrl ||
-                      "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80";
-                    const avatarUrl = getChurchAvatar(
-                      church.name,
-                      church.slug,
-                      church.profileConfig?.avatarUrl
-                    );
+              {/* Interactive OpenStreetMap + 63-Province Filter + GPS Nearby Directory */}
+              <ChurchMapDirectory churches={filteredChurches} />
+            </div>
+          )}
 
-                    return (
-                      <div
-                        key={church._id}
-                        className={`bg-sanctuary-900 border rounded-2xl overflow-hidden flex flex-col justify-between transition-all group shadow-md hover:shadow-xl ${isLive
-                          ? "border-red-500/40 hover:border-red-500/70"
-                          : "border-white/[0.08] hover:border-gold-400/40"
-                          }`}
-                      >
-                        <div>
-                          {/* Top Cover Banner */}
-                          <div data-keep-dark className="relative h-28 w-full overflow-hidden bg-black">
-                            <img
-                              src={coverUrl}
-                              alt={church.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-75"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/30" />
-
-                            {/* Top Left: Denomination / Live Badge */}
-                            <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                              {isLive ? (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-red-600 text-white flex items-center gap-1 shadow-md animate-pulse">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                                  <span>ĐANG LIVE</span>
-                                </span>
-                              ) : (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-serif bg-black/65 backdrop-blur-md text-gold-300 border border-gold-400/30">
-                                  {church.denomination || "Hội Thánh Tin Lành"}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Top Right: Bookmark / Favorite button */}
-                            <button
-                              type="button"
-                              onClick={(e) => toggleFavorite(church.slug, e)}
-                              className={`absolute top-2.5 right-2.5 p-1.5 rounded-full backdrop-blur-md border transition-colors cursor-pointer ${isFav
-                                ? "bg-gold-400 text-sanctuary-950 border-gold-300"
-                                : "bg-black/50 text-white/80 hover:text-gold-300 border-white/15"
-                                }`}
-                              title={isFav ? "Bỏ lưu Hội Thánh" : "Lưu Hội Thánh yêu thích"}
-                            >
-                              <Bookmark className={`w-3.5 h-3.5 ${isFav ? "fill-current" : ""}`} />
-                            </button>
-                          </div>
-
-                          {/* Avatar & Church Identity */}
-                          <div className="px-4 pb-3 -mt-7 relative z-10 space-y-2.5">
-                            <div className="flex items-end justify-between gap-2">
-                              <Link
-                                href={`/${church.slug}?view=wall`}
-                                className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-gold-400/70 bg-sanctuary-950 shadow-lg shrink-0 block"
-                              >
-                                <img
-                                  src={avatarUrl}
-                                  alt={church.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              </Link>
-                              <span className="text-[11px] font-mono text-sanctuary-400 bg-sanctuary-950/80 px-2 py-0.5 rounded-md border border-white/[0.06]">
-                                /{church.slug}
-                              </span>
-                            </div>
-
-                            <div>
-                              <Link
-                                href={`/${church.slug}?view=wall`}
-                                className="font-serif font-bold text-base text-white hover:text-gold-300 transition-colors line-clamp-1 block"
-                              >
-                                {church.name}
-                              </Link>
-
-                              {/* Pastor & Location */}
-                              <div className="mt-1 space-y-1 text-xs text-sanctuary-300">
-                                <div className="flex items-center gap-1.5 text-[11px] text-sanctuary-300">
-                                  <UserIcon className="w-3 h-3 text-gold-400 shrink-0" />
-                                  <span className="truncate">
-                                    {church.profileConfig?.leadPastor || "Mục sư Quản Nhiệm"}
-                                  </span>
-                                </div>
-
-                                <a
-                                  href={getChurchGoogleMapsUrl(
-                                    church.address,
-                                    church.name,
-                                    church.profileConfig?.googleMapUrl
-                                  )}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-[11px] text-sanctuary-400 hover:text-gold-300 flex items-center gap-1.5 truncate font-sans transition-colors group/map"
-                                  title="Xem trên Google Maps & Chỉ đường"
-                                >
-                                  <MapPin className="w-3 h-3 text-gold-400 shrink-0" />
-                                  <span className="truncate group-hover/map:underline underline-offset-2">
-                                    {church.address}
-                                  </span>
-                                  <ExternalLink className="w-2.5 h-2.5 text-sanctuary-500 shrink-0 opacity-70" />
-                                </a>
-                              </div>
-                            </div>
-
-                            {/* Compact Worship Schedule Box */}
-                            <div className="space-y-1 bg-sanctuary-950/70 p-2.5 rounded-xl border border-white/[0.05]">
-                              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-gold-400 font-serif font-bold">
-                                <Clock className="w-3 h-3 text-gold-400 shrink-0" />
-                                <span>Giờ Nhóm Thờ Phượng</span>
-                              </div>
-                              {church.worshipSchedules && church.worshipSchedules.length > 0 ? (
-                                <div className="space-y-0.5">
-                                  {church.worshipSchedules.slice(0, 2).map((sch, sIdx) => (
-                                    <div
-                                      key={sch.id || sIdx}
-                                      className="flex items-center justify-between text-[11px] text-sanctuary-200"
-                                    >
-                                      <span className="truncate pr-1">
-                                        • {sch.dayOfWeek}: {sch.title}
-                                      </span>
-                                      <span className="font-mono text-gold-300 shrink-0">
-                                        {sch.time}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="text-[11px] text-sanctuary-300 truncate">
-                                  {church.liveSchedule || "Chúa Nhật: 08:30 - 11:00"}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Smart Context-Aware Footer Action Bar */}
-                        <div className="px-4 pb-4 pt-1 flex items-center gap-2">
-                          {isLive ? (
-                            <>
-                              <Link
-                                href={`/${church.slug}?view=sanctuary`}
-                                className="flex-1 py-2 px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-serif font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-colors"
-                              >
-                                <Radio className="w-3.5 h-3.5 animate-pulse" />
-                                <span>Vào Xem Trực Tiếp</span>
-                              </Link>
-                              <Link
-                                href={`/${church.slug}?view=wall`}
-                                className="py-2 px-3 rounded-xl bg-sanctuary-850 hover:bg-sanctuary-800 text-sanctuary-200 hover:text-white border border-white/10 text-xs font-serif transition-colors"
-                                title="Xem Trang Hội Thánh"
-                              >
-                                Trang HT
-                              </Link>
-                            </>
-                          ) : (
-                            <>
-                              <Link
-                                href={`/${church.slug}?view=wall`}
-                                className="flex-1 py-2 px-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-sanctuary-950 font-serif font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
-                              >
-                                <ChurchIcon className="w-3.5 h-3.5" />
-                                <span>Ghé Thăm Hội Thánh</span>
-                              </Link>
-                              <Link
-                                href={`/${church.slug}?view=sanctuary`}
-                                className="py-2 px-2.5 rounded-xl bg-sanctuary-850 hover:bg-sanctuary-800 text-sanctuary-300 hover:text-gold-300 border border-white/10 text-xs font-serif flex items-center gap-1 transition-colors"
-                                title="Vào Phòng Thờ Phượng / Phòng Chờ"
-                              >
-                                <Radio className="w-3.5 h-3.5 text-gold-400" />
-                                <span>Phòng Nhóm</span>
-                              </Link>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+          {/* TAB 3.5: KẾ HOẠCH ĐỌC KINH THÁNH HẰNG NGÀY / 1 NĂM */}
+          {navTab === "bible" && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <p className="text-xs text-sanctuary-400 font-serif">
+                  Tiến độ đọc được lưu tự động trên thiết bị của quý vị.
+                </p>
+                <Link
+                  href="/kinh-thanh"
+                  className="inline-flex items-center gap-1 text-xs font-serif font-semibold text-gold-400 hover:text-gold-300 hover:underline shrink-0"
+                >
+                  <span>Mở trang riêng</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+              <BibleReadingPlanView />
             </div>
           )}
 
@@ -3711,7 +3567,20 @@ export default function ChurchDirectoryPage() {
           </span>
         </button>
 
-        {/* 4. Cầu Thay */}
+        {/* 4. Kinh Thánh */}
+        <button
+          onClick={() => {
+            setNavTab("bible");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-colors ${navTab === "bible" ? "text-gold-400 font-bold" : "text-sanctuary-400 hover:text-sanctuary-200"
+            }`}
+        >
+          <BookOpen className="w-5 h-5" />
+          <span className="text-[10px] mt-0.5">Kinh Thánh</span>
+        </button>
+
+        {/* 5. Cầu Thay */}
         <button
           onClick={() => {
             setNavTab("prayers");
@@ -3722,17 +3591,6 @@ export default function ChurchDirectoryPage() {
         >
           <Heart className="w-5 h-5" />
           <span className="text-[10px] mt-0.5">Cầu Thay</span>
-        </button>
-
-        {/* 5. Góp Ý Dự Án */}
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event("open-feedback-modal"))}
-          className="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-colors text-sanctuary-400 hover:text-gold-300"
-          title="Đóng góp ý kiến cho dự án"
-        >
-          <MessageCircle className="w-5 h-5 text-gold-400/90" />
-          <span className="text-[10px] mt-0.5">Góp Ý</span>
         </button>
       </nav>
 
