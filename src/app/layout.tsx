@@ -23,31 +23,27 @@ export const viewport: Viewport = {
   themeColor: "#0f1115",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hoithanhvn.com"),
   title: {
-    default: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến & Cổng Kết Nối Mục Vụ",
-    template: "%s | Hội Thánh Tin Lành Việt Nam",
+    default: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+    template: "%s | Hội Thánh VN",
   },
   description:
-    "Cổng kết nối các Hội Thánh Tin Lành Việt Nam. Thờ phượng Chúa Nhật trực tuyến, bài giảng bồi linh, thánh ca tôn vinh, học Lời Chúa và hiệp ý cầu nguyện khắp mọi miền.",
+    "Cổng kết nối Hội Thánh Tin Lành Việt Nam: xem lễ thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca có hợp âm & bản đồ Hội Thánh gần bạn.",
   keywords: [
     "hội thánh tin lành việt nam",
     "thờ phượng trực tuyến",
+    "nhà thờ tin lành gần đây",
     "bài giảng tin lành",
     "trực tiếp chúa nhật",
-    "tin lành việt nam",
-    "thánh ca tin lành",
-    "kinh thánh lời chúa",
+    "đọc kinh thánh online",
+    "thánh ca tin lành hợp âm",
     "hội thánh online",
     "cầu nguyện trực tuyến",
-    "tin lành lam sơn",
     "hoithanhvn",
-    "hoithanhvn.com",
   ],
   authors: [{ name: "Hội Thánh Tin Lành Việt Nam", url: "https://hoithanhvn.com" }],
   creator: "Hội Thánh Tin Lành Việt Nam",
@@ -57,9 +53,6 @@ export const metadata: Metadata = {
     address: true,
     telephone: true,
   },
-  alternates: {
-    canonical: "https://hoithanhvn.com",
-  },
   verification: {
     google: "89DFUjWeaqNRLW9XEm3BPidr3bGwm-KWETr2kF2a4lQ",
   },
@@ -68,15 +61,15 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     url: "https://hoithanhvn.com",
     siteName: "Hội Thánh Tin Lành Việt Nam",
-    title: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến & Cổng Kết Nối Mục Vụ",
+    title: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
     description:
-      "Phòng thờ phượng trực tuyến Chúa Nhật. Đồng lòng tôn vinh Chúa, hiệp ý cầu nguyện và lắng nghe Lời Chúa.",
+      "Xem lễ thờ phượng Chúa Nhật trực tuyến, bài giảng video, Kinh Thánh 1 năm, Thánh Ca & Hợp Âm và tìm Hội Thánh Tin Lành gần bạn.",
     images: [
       {
-        url: "/icon-512x512.png",
-        width: 512,
-        height: 512,
-        alt: "Biểu trưng Hội Thánh Tin Lành Việt Nam",
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
       },
     ],
   },
@@ -84,8 +77,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
     description:
-      "Phòng thờ phượng trực tuyến Chúa Nhật. Đồng lòng tôn vinh Chúa, hiệp ý cầu nguyện và lắng nghe Lời Chúa.",
-    images: ["/icon-512x512.png"],
+      "Xem lễ thờ phượng Chúa Nhật trực tuyến, bài giảng video, Kinh Thánh 1 năm & Bản đồ Hội Thánh Tin Lành toàn quốc.",
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
@@ -112,17 +105,35 @@ export const metadata: Metadata = {
 
 const jsonLdWebsite = {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Hội Thánh Tin Lành Việt Nam Online",
-  url: "https://hoithanhvn.com",
-  description:
-    "Cổng kết nối các Hội Thánh Tin Lành Việt Nam. Thờ phượng Chúa Nhật trực tuyến, bài giảng bồi linh, thánh ca tôn vinh và hiệp ý cầu nguyện.",
-  inLanguage: "vi-VN",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: "https://hoithanhvn.com/?search={search_term_string}",
-    "query-input": "required name=search_term_string",
-  },
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://hoithanhvn.com/#website",
+      name: "Hội Thánh Tin Lành Việt Nam",
+      alternateName: ["Hội Thánh VN", "Hội Thánh Tin Lành Việt Nam Online"],
+      url: "https://hoithanhvn.com",
+      description:
+        "Cổng kết nối các Hội Thánh Tin Lành Việt Nam: thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca & Hợp Âm và bản đồ Hội Thánh toàn quốc.",
+      inLanguage: "vi-VN",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: "https://hoithanhvn.com/?search={search_term_string}",
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://hoithanhvn.com/#organization",
+      name: "Hội Thánh Tin Lành Việt Nam — Cổng Kết Nối Mục Vụ",
+      url: "https://hoithanhvn.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://hoithanhvn.com/icon-512x512.png",
+        width: 512,
+        height: 512,
+      },
+    },
+  ],
 };
 
 export default function RootLayout({

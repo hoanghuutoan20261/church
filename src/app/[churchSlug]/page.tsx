@@ -1,13 +1,35 @@
 import React from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { connectDB } from "@/lib/mongoose";
 import { Church } from "@/models/Church";
+import { Post } from "@/models/Post";
 import { SanctuaryClient } from "./SanctuaryClient";
 import { CurrentChurchInfo } from "@/context/WorshipContext";
-import { ArrowLeft, Church as ChurchIcon, HelpCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  Church as ChurchIcon,
+  HelpCircle,
+  MapPin,
+  Music2,
+  Newspaper,
+  Video,
+} from "lucide-react";
 import { buildHlsStreamUrl } from "@/lib/streamConfig";
 import { sanitizeBankingConfig } from "@/lib/vietnamBanks";
+import { detectChurchProvince } from "@/lib/vietnamProvinces";
+import {
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildChurchJsonLd,
+  getNextSundayIsoVn,
+  getPostPath,
+  getProvincePath,
+  truncateSeoText,
+} from "@/lib/seo";
 
 interface PageProps {
   params: {
@@ -22,29 +44,39 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const slug = params.churchSlug.toLowerCase().trim();
-  const canonicalUrl = `https://hoithanhvn.com/${slug}`;
+  const canonicalUrl = `${SITE_URL}/${slug}`;
 
   try {
     await connectDB();
-    const church = await Church.findOne({ slug, isActive: true }).lean();
+    const church = await Church.findOne({ slug }).lean();
 
-    if (!church) {
+    if (!church || church.isActive === false) {
       return {
-        title: "Không Tìm Thấy Hội Thánh | Nền Tảng Thờ Phượng Trực Tuyến",
+        title: church?.isActive === false ? "Hội Thánh Đang Tạm Khóa" : "Không Tìm Thấy Hội Thánh",
+        robots: { index: false, follow: false },
       };
     }
 
-    const title = `${church.name} — Thờ Phượng Trực Tuyến & Lời Chúa`;
-    const description =
-      church.profileConfig?.about ||
-      `Phòng thờ phượng trực tuyến của ${church.name} (${church.denomination || "Tin Lành Việt Nam"}). Tham gia thánh lễ Chúa Nhật, tôn vinh Chúa và hiệp ý cầu nguyện.`;
+    const province = detectChurchProvince(church.address, church.name);
+    const shortTitle = truncateSeoText(
+      `${church.name} — Giờ Nhóm & Thờ Phượng Trực Tuyến`,
+      60
+    );
+    const scheduleText = church.liveSchedule || "Chúa Nhật hằng tuần";
+    const addressText = church.address || province?.name || "Việt Nam";
+    const description = truncateSeoText(
+      church.profileConfig?.about
+        ? `${church.name} (${addressText}). Giờ nhóm: ${scheduleText}. ${church.profileConfig.about}`
+        : `${church.name} tại ${addressText}. Giờ thờ phượng: ${scheduleText}. Xem lễ trực tiếp, video bài giảng, lịch sinh hoạt và gửi cầu nguyện miễn phí.`,
+      160
+    );
     const imageUrl =
       church.profileConfig?.coverImageUrl ||
       church.profileConfig?.avatarUrl ||
-      "https://hoithanhvn.com/icon-512x512.png";
+      `${SITE_URL}/opengraph-image`;
 
     return {
-      title,
+      title: { absolute: shortTitle },
       description,
       ...(church.isHidden
         ? { robots: { index: false, follow: false } }
@@ -52,12 +84,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       keywords: [
         church.name,
         `hội thánh ${church.name}`,
-        `tin lành ${church.name}`,
+        `nhà thờ tin lành ${province?.name || addressText}`,
+        `giờ nhóm ${church.name}`,
         church.address || "Việt Nam",
         "thờ phượng trực tuyến",
-        "tin lành việt nam",
         "bài giảng tin lành",
-        "thánh ca tin lành",
       ],
       alternates: {
         canonical: canonicalUrl,
@@ -67,7 +98,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         locale: "vi_VN",
         url: canonicalUrl,
         siteName: "Hội Thánh Tin Lành Việt Nam",
-        title,
+        title: shortTitle,
         description,
         images: [
           {
@@ -80,14 +111,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
       twitter: {
         card: "summary_large_image",
-        title,
+        title: shortTitle,
         description,
         images: [imageUrl],
       },
     };
   } catch {
     return {
-      title: "Thờ Phượng Trực Tuyến | Hội Thánh Tin Lành Việt Nam",
+      title: "Thờ Phượng Trực Tuyến",
     };
   }
 }
@@ -97,8 +128,11 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
 
   await connectDB();
   const rawChurchDoc = await Church.findOne({ slug }).lean();
-  const isLocked = Boolean(rawChurchDoc && rawChurchDoc.isActive === false);
-  const churchDoc = rawChurchDoc && rawChurchDoc.isActive !== false ? rawChurchDoc : null;
+  if (!rawChurchDoc) {
+    notFound();
+  }
+  const isLocked = rawChurchDoc.isActive === false;
+  const churchDoc = !isLocked ? rawChurchDoc : null;
 
   if (!churchDoc) {
     return (
@@ -207,26 +241,58 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
   };
 
   const initialView = searchParams?.view === "wall" ? "wall" : "sanctuary";
+  const province = detectChurchProvince(churchDoc.address, churchDoc.name);
 
-  const jsonLdChurch = {
+  // Fetch latest 6 published posts on server for rich SSR content & internal links
+  const recentPosts = await Post.find({ churchSlug: churchDoc.slug })
+    .sort({ isPinned: -1, createdAt: -1 })
+    .limit(6)
+    .select("_id title category content videoUrl scriptureVerse createdAt")
+    .lean();
+
+  const jsonLdChurch = buildChurchJsonLd(churchDoc as any);
+
+  const jsonLdBreadcrumb = buildBreadcrumbJsonLd([
+    { name: "Trang Chủ", url: "/" },
+    { name: "Bản Đồ Hội Thánh", url: "/ban-do" },
+    ...(province
+      ? [{ name: province.name, url: getProvincePath(province) }]
+      : []),
+    { name: churchDoc.name, url: `/${churchDoc.slug}` },
+  ]);
+
+  const jsonLdWorshipEvent = {
     "@context": "https://schema.org",
-    "@type": "PlaceOfWorship",
-    name: churchDoc.name,
-    description:
-      churchDoc.profileConfig?.about ||
-      `Hội Thánh Tin Lành ${churchDoc.name}. Lễ thờ phượng trực tuyến và thông công Chúa Nhật.`,
-    url: `https://hoithanhvn.com/${churchDoc.slug}`,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: churchDoc.address || "Việt Nam",
-      addressCountry: "VN",
+    "@type": "Event",
+    name:
+      churchDoc.currentService?.title ||
+      `Lễ Thờ Phượng Chúa Nhật — ${churchDoc.name}`,
+    startDate: getNextSundayIsoVn(),
+    eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    isAccessibleForFree: true,
+    location: [
+      {
+        "@type": "VirtualLocation",
+        url: `${SITE_URL}/${churchDoc.slug}`,
+      },
+      {
+        "@type": "Place",
+        name: churchDoc.name,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: churchDoc.address || "Việt Nam",
+          addressRegion: province?.name || "Việt Nam",
+          addressCountry: "VN",
+        },
+      },
+    ],
+    organizer: {
+      "@type": "Organization",
+      name: churchDoc.name,
+      url: `${SITE_URL}/${churchDoc.slug}`,
     },
-    telephone: churchDoc.profileConfig?.contactPhone || undefined,
-    email: churchDoc.profileConfig?.contactEmail || undefined,
-    image:
-      churchDoc.profileConfig?.coverImageUrl ||
-      churchDoc.profileConfig?.avatarUrl ||
-      undefined,
+    description: `Thờ phượng Chúa Nhật tại ${churchDoc.name} (${churchDoc.liveSchedule || "Chúa Nhật hằng tuần"}).`,
   };
 
   const jsonLdBroadcast = churchDoc.currentService?.isLive
@@ -241,7 +307,7 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
         startDate: new Date().toISOString(),
         location: {
           "@type": "VirtualLocation",
-          url: `https://hoithanhvn.com/${churchDoc.slug}`,
+          url: `${SITE_URL}/${churchDoc.slug}`,
         },
       }
     : null;
@@ -252,6 +318,14 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdChurch) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWorshipEvent) }}
+      />
       {jsonLdBroadcast && (
         <script
           type="application/ld+json"
@@ -259,6 +333,118 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
         />
       )}
       <SanctuaryClient church={churchData} initialView={initialView} />
+
+      {/* SSR Church Directory & Latest Sermons Footer (helps visitors & Googlebot index rich church content) */}
+      <section className="bg-sanctuary-950 border-t border-white/[0.06] py-8 px-4 sm:px-6 font-sans">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <nav aria-label="Breadcrumb" className="text-[11px] text-sanctuary-400 flex flex-wrap items-center gap-1.5">
+                <Link href="/" className="hover:text-gold-400 hover:underline">
+                  Trang Chủ
+                </Link>
+                <span>/</span>
+                <Link href="/ban-do" className="hover:text-gold-400 hover:underline">
+                  Bản Đồ Hội Thánh
+                </Link>
+                {province && (
+                  <>
+                    <span>/</span>
+                    <Link
+                      href={getProvincePath(province)}
+                      className="hover:text-gold-400 hover:underline"
+                    >
+                      {province.name}
+                    </Link>
+                  </>
+                )}
+                <span>/</span>
+                <span className="text-sanctuary-200 font-medium">{churchDoc.name}</span>
+              </nav>
+              <h2 className="font-serif text-base sm:text-lg font-bold text-sanctuary-100">
+                Thông Tin &amp; Bài Giảng Mới Nhất — {churchDoc.name}
+              </h2>
+              <p className="text-xs text-sanctuary-400 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-gold-400" />
+                  {churchDoc.address || "Việt Nam"}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-gold-400" />
+                  {churchDoc.liveSchedule || "Chúa Nhật hằng tuần"}
+                </span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              {province && (
+                <Link
+                  href={getProvincePath(province)}
+                  className="px-3 py-1.5 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-850 border border-white/[0.08] text-sanctuary-200 hover:text-gold-400 transition-colors"
+                >
+                  Hội Thánh tại {province.name}
+                </Link>
+              )}
+              <Link
+                href="/kinh-thanh"
+                className="px-3 py-1.5 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-850 border border-white/[0.08] text-sanctuary-200 hover:text-gold-400 inline-flex items-center gap-1 transition-colors"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-gold-400" />
+                <span>Đọc Kinh Thánh</span>
+              </Link>
+              <Link
+                href="/thanh-ca"
+                className="px-3 py-1.5 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-850 border border-white/[0.08] text-sanctuary-200 hover:text-gold-400 inline-flex items-center gap-1 transition-colors"
+              >
+                <Music2 className="w-3.5 h-3.5 text-gold-400" />
+                <span>Thánh Ca &amp; Hợp Âm</span>
+              </Link>
+            </div>
+          </div>
+
+          {recentPosts.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {recentPosts.map((p: any) => (
+                <Link
+                  key={p._id.toString()}
+                  href={getPostPath(p._id.toString())}
+                  className="p-3.5 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-850 border border-white/[0.06] hover:border-gold-400/40 transition-colors flex flex-col justify-between gap-2"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] text-gold-400 font-serif font-semibold">
+                      {p.videoUrl ? (
+                        <Video className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <Newspaper className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      <span>
+                        {p.videoUrl
+                          ? "Video Bài Giảng"
+                          : p.category === "sermon"
+                          ? "Bài Giảng"
+                          : p.category === "scripture"
+                          ? "Lời Chúa"
+                          : "Thông Báo Mục Vụ"}
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-sm font-bold text-sanctuary-100 line-clamp-2">
+                      {p.title || truncateSeoText(p.content || "", 70)}
+                    </h3>
+                    {p.content && (
+                      <p className="text-xs text-sanctuary-400 line-clamp-2">
+                        {p.content}
+                      </p>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-gold-400 font-medium">
+                    Đọc chi tiết →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </>
   );
 }

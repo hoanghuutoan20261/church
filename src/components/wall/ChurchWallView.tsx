@@ -2162,7 +2162,16 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       {/* Post Content */}
                       <div className="px-3.5 sm:px-5 space-y-2 sm:space-y-3">
                         <h2 className="font-serif text-base sm:text-lg font-bold text-stone-100 leading-snug">
-                          {post.title}
+                          {/^[a-f0-9]{24}$/i.test(post._id) ? (
+                            <Link
+                              href={`/bai-viet/${post._id}`}
+                              className="hover:text-[#c5a059] hover:underline underline-offset-4 transition-colors"
+                            >
+                              {post.title}
+                            </Link>
+                          ) : (
+                            post.title
+                          )}
                         </h2>
 
                         {post.scriptureVerse && (
