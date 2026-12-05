@@ -3,8 +3,8 @@ import { connectDB } from "@/lib/mongoose";
 import { Church } from "@/models/Church";
 import { Post } from "@/models/Post";
 import { BIBLE_BOOKS } from "@/data/bibleBooks";
-import { HYMNS_DATABASE } from "@/data/hymnsDataset";
 import { VIETNAM_PROVINCES } from "@/lib/vietnamProvinces";
+import { getAllPublishedHymns } from "@/lib/hymnsServer";
 import {
   SITE_URL,
   getBibleBookPath,
@@ -45,8 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // 15 Hymns & Chords pages
-  const hymnRoutes: MetadataRoute.Sitemap = HYMNS_DATABASE.map((song) => ({
+  // All published Hymns & Chords pages (built-in + MongoDB)
+  const publishedHymns = await getAllPublishedHymns();
+  const hymnRoutes: MetadataRoute.Sitemap = publishedHymns.map((song) => ({
     url: `${SITE_URL}${getHymnPath(song.id)}`,
     lastModified: now,
     changeFrequency: "monthly",

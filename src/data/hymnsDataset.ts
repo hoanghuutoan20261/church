@@ -1,3 +1,5 @@
+import { HYMNS_EXTENDED } from "@/data/hymnsExtended";
+
 export interface StanzaLine {
   text: string;
   chords?: string; // Optional chords line or embedded
@@ -74,7 +76,7 @@ export function transposeChordsLine(line: string, semitones: number): string {
   );
 }
 
-export const HYMNS_DATABASE: WorshipSong[] = [
+const CORE_HYMNS: WorshipSong[] = [
   {
     id: "tc-415",
     number: 415,
@@ -971,6 +973,8 @@ export const HYMNS_DATABASE: WorshipSong[] = [
     ],
   },
 ];
+
+export const HYMNS_DATABASE: WorshipSong[] = [...CORE_HYMNS, ...HYMNS_EXTENDED];
 
 export function findSong(query: string): WorshipSong | null {
   const clean = query.trim().toLowerCase();

@@ -51,6 +51,7 @@ import { buildHlsStreamUrl } from "@/lib/streamConfig";
 import { BankSelect } from "@/components/common/BankSelect";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { sanitizeBankingConfig } from "@/lib/vietnamBanks";
+import { SuperadminHymnsManager } from "@/components/superadmin/SuperadminHymnsManager";
 
 interface SuperAdminKPIs {
   totalChurches: number;
@@ -172,7 +173,7 @@ export default function SuperAdminPage() {
 
   // Active navigation tab
   const [activeTab, setActiveTab] = useState<
-    "overview" | "churches" | "posts" | "users" | "broadcasts" | "feedbacks" | "maintenance" | "daily-verse"
+    "overview" | "churches" | "posts" | "users" | "broadcasts" | "feedbacks" | "maintenance" | "daily-verse" | "hymns"
   >("overview");
 
   // Daily Verse Management States
@@ -1187,6 +1188,7 @@ export default function SuperAdminPage() {
             badgeLive: feedbacks.some((f) => f.status === "new"),
           },
           { id: "daily-verse", label: "📖 Câu Gốc Hôm Nay", badge: dailyVerseAdminData?.current?.isCustom ? "Can thiệp" : null, badgeLive: Boolean(dailyVerseAdminData?.current?.isCustom) },
+          { id: "hymns", label: "🎵 Kho Thánh Ca", badge: null },
           { id: "maintenance", label: "⚙️ CSDL & Bảo Trì", badge: null },
         ].map((tab) => (
           <button
@@ -2579,6 +2581,9 @@ export default function SuperAdminPage() {
             </div>
           </div>
         )}
+
+        {/* TAB: KHO THÁNH CA TIN LÀNH */}
+        {activeTab === "hymns" && <SuperadminHymnsManager />}
       </main>
 
       {/* ===================================================================== */}

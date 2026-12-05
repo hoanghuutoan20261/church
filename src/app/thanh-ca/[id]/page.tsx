@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Clock, Guitar, Music2, Tag, User } from "lucide-react";
-import { HYMNS_DATABASE } from "@/data/hymnsDataset";
+import { getAllPublishedHymns, getHymnById } from "@/lib/hymnsServer";
 import { HymnDetailClient } from "@/components/hymns/HymnDetailClient";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import {
@@ -13,18 +13,16 @@ import {
   truncateSeoText,
 } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: {
     id: string;
   };
 }
 
-export function generateStaticParams() {
-  return HYMNS_DATABASE.map((song) => ({ id: song.id }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const song = HYMNS_DATABASE.find((s) => s.id === params.id);
+  const song = await getHymnById(params.id);
   if (!song) {
     return {
       title: "Không Tìm Thấy Bài Thánh Ca",
@@ -67,13 +65,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default function HymnDetailPage({ params }: PageProps) {
-  const song = HYMNS_DATABASE.find((s) => s.id === params.id);
+export default async function HymnDetailPage({ params }: PageProps) {
+  const [song, allSongs] = await Promise.all([
+    getHymnById(params.id),
+    getAllPublishedHymns(),
+  ]);
   if (!song) {
     notFound();
   }
 
-  const relatedSongs = HYMNS_DATABASE.filter((s) => s.id !== song.id).slice(0, 6);
+  const relatedSongs = allSongs.filter((s) => s.id !== song.id).slice(0, 6);
   const fullLyricsText = song.stanzas
     .map((st) => st.lines.join("\n"))
     .join("\n\n");

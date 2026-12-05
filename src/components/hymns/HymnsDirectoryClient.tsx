@@ -24,13 +24,15 @@ function stripAccents(str: string): string {
     .toLowerCase();
 }
 
-export const HymnsDirectoryClient: React.FC = () => {
+export const HymnsDirectoryClient: React.FC<{ songs?: WorshipSong[] }> = ({
+  songs = HYMNS_DATABASE,
+}) => {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | WorshipSong["category"]>("all");
 
   const filtered = useMemo(() => {
     const q = stripAccents(query.trim());
-    return HYMNS_DATABASE.filter((song) => {
+    return songs.filter((song) => {
       if (category !== "all" && song.category !== category) return false;
       if (!q) return true;
       const haystack = stripAccents(
@@ -45,7 +47,7 @@ export const HymnsDirectoryClient: React.FC = () => {
       );
       return haystack.includes(q);
     });
-  }, [query, category]);
+  }, [songs, query, category]);
 
   return (
     <div className="space-y-5">

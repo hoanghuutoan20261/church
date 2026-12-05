@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useWorship } from "@/context/WorshipContext";
 import { worshipData } from "@/data/worshipServiceData";
 import {
@@ -28,7 +28,8 @@ export const HymnalSheetModal: React.FC = () => {
   const { church, activeModal, closeModal, addMessage, setActiveTab } = useWorship();
   const [modalTab, setModalTab] = useState<"songbook" | "order">("songbook");
 
-  // Songbook states
+  // Songbook states (47 built-in + custom MongoDB hymns)
+  const [allSongs, setAllSongs] = useState<WorshipSong[]>(HYMNS_DATABASE);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedSong, setSelectedSong] = useState<WorshipSong | null>(
@@ -40,9 +41,20 @@ export const HymnalSheetModal: React.FC = () => {
   const [copiedSuccess, setCopiedSuccess] = useState(false);
   const [sharedToChatSuccess, setSharedToChatSuccess] = useState(false);
 
+  useEffect(() => {
+    fetch("/api/hymns")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          setAllSongs(json.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Filter songs
   const filteredSongs = useMemo(() => {
-    return HYMNS_DATABASE.filter((song) => {
+    return allSongs.filter((song) => {
       // Category filter
       if (selectedCategory !== "all" && song.category !== selectedCategory) {
         return false;
@@ -59,7 +71,7 @@ export const HymnalSheetModal: React.FC = () => {
       );
       return numMatch || titleMatch || origMatch || authorMatch || lyricsMatch;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [allSongs, searchQuery, selectedCategory]);
 
   if (activeModal !== "hymnal") return null;
 

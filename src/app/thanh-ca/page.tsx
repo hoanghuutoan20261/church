@@ -2,10 +2,12 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft, BookOpen, Compass, Music2 } from "lucide-react";
-import { HYMNS_DATABASE } from "@/data/hymnsDataset";
+import { getAllPublishedHymns } from "@/lib/hymnsServer";
 import { HymnsDirectoryClient } from "@/components/hymns/HymnsDirectoryClient";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { SITE_URL, buildBreadcrumbJsonLd, getHymnPath } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Thánh Ca Tin Lành & Hợp Âm Đàn — Lời Bài Hát Chuẩn",
@@ -34,7 +36,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HymnsLibraryPage() {
+export default async function HymnsLibraryPage() {
+  const songs = await getAllPublishedHymns();
+
   const jsonLdCollection = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -44,7 +48,7 @@ export default function HymnsLibraryPage() {
       "Danh sách các bài Thánh Ca truyền thống và ngợi khen tôn vinh Chúa kèm lời và hợp âm.",
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: HYMNS_DATABASE.map((song, idx) => ({
+      itemListElement: songs.map((song, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
         name: song.number ? `Thánh Ca ${song.number}: ${song.title}` : song.title,
@@ -94,7 +98,7 @@ export default function HymnsLibraryPage() {
             Thư Viện Tôn Vinh Chúa • Miễn Phí
           </p>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-sanctuary-100">
-            Thánh Ca Tin Lành &amp; Hợp Âm Đàn ({HYMNS_DATABASE.length} Bài Tiêu Biểu)
+            Thánh Ca Tin Lành &amp; Hợp Âm Đàn ({songs.length} Bài Tiêu Biểu)
           </h1>
           <p className="text-xs sm:text-sm text-sanctuary-300 max-w-3xl leading-relaxed">
             Tuyển tập lời bài hát Thánh Ca truyền thống và ca khúc thờ phượng hiện đại
@@ -119,7 +123,7 @@ export default function HymnsLibraryPage() {
           </div>
         </section>
 
-        <HymnsDirectoryClient />
+        <HymnsDirectoryClient songs={songs} />
       </main>
     </div>
   );

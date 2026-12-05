@@ -346,9 +346,22 @@ export const AdminLyricsPresenter: React.FC<AdminLyricsPresenterProps> = ({
     return () => clearInterval(interval);
   }, []);
 
+  // Dynamic unified hymn library (47 built-in + custom MongoDB hymns)
+  const [librarySongs, setLibrarySongs] = useState<WorshipSong[]>(HYMNS_DATABASE);
+  useEffect(() => {
+    fetch("/api/hymns")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          setLibrarySongs(json.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Filter library songs
   const filteredLibrarySongs = useMemo(() => {
-    return HYMNS_DATABASE.filter((song) => {
+    return librarySongs.filter((song) => {
       if (categoryFilter !== "all" && song.category !== categoryFilter) {
         return false;
       }
@@ -362,7 +375,7 @@ export const AdminLyricsPresenter: React.FC<AdminLyricsPresenterProps> = ({
       );
       return numMatch || titleMatch || originalMatch || lyricsMatch;
     });
-  }, [songSearch, categoryFilter]);
+  }, [librarySongs, songSearch, categoryFilter]);
 
   // Master API Broadcast Call to backend and all connected displays
   const broadcastPresentation = useCallback(
