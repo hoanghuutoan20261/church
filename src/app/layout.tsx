@@ -20,7 +20,7 @@ const serifFont = Lora({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0f1115",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -145,12 +145,12 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`dark ${sansFont.variable} ${serifFont.variable}`}
+      className={`light ${sansFont.variable} ${serifFont.variable}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("church_theme");if(t==="light"||t==="dark"){var d=document.documentElement;d.classList.remove("dark","light");d.classList.add(t);}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("church_theme");if(t==="dark"||t==="light"){var d=document.documentElement;d.classList.remove("dark","light");d.classList.add(t);}}catch(e){}})();`,
           }}
         />
         <script

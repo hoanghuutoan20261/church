@@ -21,8 +21,8 @@ export function applyAppTheme(theme: AppTheme) {
 
 export function getInitialTheme(): AppTheme {
   if (typeof document !== "undefined") {
-    if (document.documentElement.classList.contains("light")) return "light";
     if (document.documentElement.classList.contains("dark")) return "dark";
+    if (document.documentElement.classList.contains("light")) return "light";
   }
   if (typeof window !== "undefined") {
     try {
@@ -30,7 +30,7 @@ export function getInitialTheme(): AppTheme {
       if (saved === "light" || saved === "dark") return saved;
     } catch {}
   }
-  return "dark";
+  return "light";
 }
 
 interface ThemeToggleProps {
@@ -46,7 +46,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   variant = "rounded",
   className = "",
 }) => {
-  const [theme, setTheme] = useState<AppTheme>("dark");
+  const [theme, setTheme] = useState<AppTheme>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -80,7 +80,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
     applyAppTheme(next);
   };
 
-  const isLight = mounted && theme === "light";
+  const isLight = !mounted || theme === "light";
   const radiusClass = variant === "pill" ? "rounded-full" : "rounded-md";
 
   return (
