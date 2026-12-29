@@ -506,7 +506,7 @@ export const ScriptureCardModal: React.FC<ScriptureCardModalProps> = ({
           <div className="flex items-center gap-2.5">
             <div>
               <h3 className="font-serif text-sm sm:text-base font-bold text-stone-100 flex items-center gap-2">
-                <span>Thiết Kế Thiệp Lời Chúa</span>
+                <span>Thiết Kế Thiệp Câu Gốc</span>
               </h3>
             </div>
           </div>

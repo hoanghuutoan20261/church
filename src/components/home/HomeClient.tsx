@@ -1566,21 +1566,21 @@ export default function ChurchDirectoryPage({
               {/* FACEBOOK STORIES / REELS CAROUSEL (DYNAMIC FROM CHURCHES)          */}
               {/* ================================================================= */}
               <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-1 no-scrollbar select-none -mx-2 px-2 sm:mx-0 sm:px-0">
-                {/* 3.1: Create Scripture Card for Zalo/Facebook */}
+                {/* 3.1: Create Scripture Card (Câu Gốc Hôm Nay) for Zalo/Facebook */}
                 <div
                   onClick={() => {
-                    setCardModalVerse("");
-                    setCardModalRef("");
-                    setCardModalImageUrl("");
+                    setCardModalVerse(dailyVerse.verse);
+                    setCardModalRef(dailyVerse.reference);
+                    setCardModalImageUrl(dailyVerse.imageUrl || "");
                     setShowScriptureCardModal(true);
                   }}
                   data-keep-dark
                   className="w-24 sm:w-32 h-36 sm:h-48 rounded-xl sm:rounded-2xl border border-gold-400/60 hover:border-gold-300 flex flex-col justify-between p-2 sm:p-2.5 shrink-0 cursor-pointer group shadow-candle transition-all relative overflow-hidden"
-                  title="Tạo thiệp Lời Chúa"
+                  title="Tạo thiệp Câu Gốc"
                 >
                   <img
                     src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80"
-                    alt="Thiệp Lời Chúa"
+                    alt="Thiệp Câu Gốc"
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 brightness-75"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
@@ -1590,7 +1590,7 @@ export default function ChurchDirectoryPage({
 
                   <div className="relative z-10">
                     <span className="text-[10px] sm:text-xs font-serif font-bold text-gold-300 block line-clamp-2 leading-tight drop-shadow-md">
-                      Lời Chúa
+                      Thiệp Câu Gốc
                     </span>
                   </div>
                 </div>
@@ -1895,8 +1895,10 @@ export default function ChurchDirectoryPage({
                           setShowScriptureCardModal(true);
                         }}
                         className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gold-400/20 text-gold-300 border border-gold-400/40 text-[10px] font-bold shadow-sm cursor-pointer"
+                        title="Tạo thiệp Câu Gốc Hôm Nay"
                       >
-                        <span>Lưu</span>
+                        <Palette className="w-3 h-3" />
+                        <span>Tạo Thiệp</span>
                       </button>
 
                       <button
@@ -2276,20 +2278,20 @@ export default function ChurchDirectoryPage({
                                     </span>
                                   </div>
 
-                                  {/* Quick Customize & Download Button right on card */}
+                                  {/* Quick Customize & Download Button right on Scripture Verse card */}
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      setCardModalVerse(post.scriptureVerse || post.content);
+                                      setCardModalVerse(post.scriptureVerse || "");
                                       setCardModalRef(post.title || post.churchName);
                                       setCardModalImageUrl(post.mediaUrl || "");
                                       setShowScriptureCardModal(true);
                                     }}
                                     className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-400/20 hover:bg-gold-400/35 border border-gold-400/60 text-gold-200 text-[11px] font-serif backdrop-blur-md transition-all shadow-candle cursor-pointer"
-                                    title="Tùy biến & Tải ảnh thiệp Lời Chúa 1080p"
+                                    title="Tạo & Tải ảnh thiệp Câu Gốc 1080p"
                                   >
                                     <Palette className="w-3 h-3 text-gold-400" />
-                                    <span>Tùy Biến Thiệp</span>
+                                    <span>Tạo Thiệp Câu Gốc</span>
                                   </button>
                                 </div>
 
@@ -2411,19 +2413,6 @@ export default function ChurchDirectoryPage({
                           >
                             <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                             <span className="truncate">Chia Sẻ</span>
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              setCardModalVerse(post.scriptureVerse || post.content);
-                              setCardModalRef(post.title || post.churchName);
-                              setCardModalImageUrl(post.mediaUrl || "");
-                              setShowScriptureCardModal(true);
-                            }}
-                            className="flex-1 flex items-center justify-center gap-1 py-1.5 sm:py-2 px-1 rounded-xl text-gold-400 hover:bg-gold-400/10 hover:text-gold-300 transition-colors font-medium"
-                            title="Tạo thiệp câu gốc"
-                          >
-                            <span className="truncate">Tạo Thiệp</span>
                           </button>
                         </div>
 
