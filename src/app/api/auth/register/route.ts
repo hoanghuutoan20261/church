@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const {
       churchName,
       slug,
-      denomination = "Hội Thánh Tin Lành Việt Nam",
+      denomination = "",
       address = "Việt Nam",
       streamKey,
       adminName,

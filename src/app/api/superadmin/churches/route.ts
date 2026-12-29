@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     const {
       name,
       slug,
-      denomination = "Hội Thánh Tin Lành Việt Nam",
+      denomination = "",
       address = "Việt Nam",
       streamKey,
       liveSchedule = "Chúa Nhật, 08:30 - 11:00",

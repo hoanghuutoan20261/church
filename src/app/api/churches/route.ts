@@ -59,16 +59,11 @@ export async function GET(req: NextRequest) {
     }
 
     const search = searchParams.get("search") || "";
-    const denomination = searchParams.get("denomination") || "";
 
     const query: any = { isActive: true, isHidden: { $ne: true } };
 
     if (search.trim()) {
       query.name = { $regex: search.trim(), $options: "i" };
-    }
-
-    if (denomination && denomination !== "all" && denomination !== "Tất cả") {
-      query.denomination = denomination;
     }
 
     const churches = await Church.find(query).sort({ createdAt: -1 }).lean();
@@ -144,7 +139,7 @@ export async function POST(req: NextRequest) {
     const newChurch = await Church.create({
       name: name.trim(),
       slug: formattedSlug,
-      denomination: denomination || "Tin Lành Việt Nam",
+      denomination: typeof denomination === "string" ? denomination.trim() : "",
       address: address || "Việt Nam",
       streamKey: finalStreamKey,
       themeConfig: themeConfig || { accentColor: "#c5a059", logoUrl: "" },

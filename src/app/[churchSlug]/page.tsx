@@ -195,7 +195,6 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
     _id: (churchDoc._id as any).toString(),
     name: churchDoc.name,
     slug: churchDoc.slug,
-    denomination: churchDoc.denomination || "Tin Lành Việt Nam",
     address: churchDoc.address || "Việt Nam",
     streamKey: churchDoc.streamKey,
     streamType: (churchDoc as any).streamType || "youtube",

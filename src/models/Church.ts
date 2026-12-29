@@ -78,7 +78,7 @@ export interface IWorshipScheduleItem {
 export interface IChurch extends Document {
   name: string;
   slug: string;
-  denomination: string;
+  denomination?: string;
   address: string;
   streamKey: string;
   streamType?: "youtube" | "facebook" | "mediamtx" | "custom_hls";
@@ -116,7 +116,7 @@ const ChurchSchema = new Schema<IChurch>(
     },
     denomination: {
       type: String,
-      default: "Tin Lành Việt Nam",
+      default: "",
       trim: true,
     },
     address: {

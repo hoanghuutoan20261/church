@@ -68,10 +68,6 @@ export const SanctuaryHeader: React.FC = () => {
             <span className="font-serif tracking-wider uppercase text-[11px] sm:text-xs font-semibold text-gold-400 truncate">
               {church.name}
             </span>
-            <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-sanctuary-600 shrink-0" />
-            <span className="hidden sm:inline-block text-[11px] text-sanctuary-400 tracking-wide font-sans truncate">
-              {church.denomination || "Trực Tuyến"}
-            </span>
           </div>
           <h1 className="text-xs sm:text-sm font-serif font-medium text-sanctuary-100 tracking-normal truncate">
             {church.currentService?.title ||

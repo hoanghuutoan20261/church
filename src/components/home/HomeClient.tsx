@@ -69,7 +69,7 @@ export interface ChurchItem {
   _id: string;
   name: string;
   slug: string;
-  denomination: string;
+  denomination?: string;
   address: string;
   streamKey: string;
   liveSchedule: string;
@@ -120,7 +120,7 @@ export interface FeedPost {
   id: string;
   churchSlug: string;
   churchName: string;
-  denomination: string;
+  denomination?: string;
   avatar: string;
   timeAgo: string;
   category: "live" | "scripture" | "announcement" | "testimony" | "sermon" | "fellowship" | "devotion" | string;
@@ -193,7 +193,6 @@ const INITIAL_FEED_POSTS: FeedPost[] = [
     id: "post-live-1",
     churchSlug: "loibansusong",
     churchName: "Hội Thánh Tin Lành Lời Ban Sự Sống",
-    denomination: "Hội Thánh Tin Lành Việt Nam",
     avatar: getDefaultChurchAvatar("Hội Thánh Tin Lành Lời Ban Sự Sống", "loibansusong"),
     timeAgo: "Đang phát trực tiếp • 15 phút trước",
     category: "live",
@@ -230,7 +229,6 @@ const INITIAL_FEED_POSTS: FeedPost[] = [
     id: "post-scripture-2",
     churchSlug: "andien",
     churchName: "Hội Thánh Tin Lành Ân Điển",
-    denomination: "Hội Thánh Báp-tít Việt Nam",
     avatar: getDefaultChurchAvatar("Hội Thánh Tin Lành Ân Điển", "andien"),
     timeAgo: "2 giờ trước • 🌐 Công khai",
     category: "scripture",
@@ -256,7 +254,6 @@ const INITIAL_FEED_POSTS: FeedPost[] = [
     id: "post-photo-3",
     churchSlug: "loibansusong",
     churchName: "Ban Thanh Niên & Ban Hát Lễ Hội Thánh",
-    denomination: "Hội Thánh Tin Lành Việt Nam",
     avatar: getDefaultChurchAvatar("Ban Thanh Niên & Ban Hát Lễ Hội Thánh", "loibansusong"),
     timeAgo: "Hôm qua lúc 19:30 • 🌐 Công khai",
     category: "announcement",
@@ -454,7 +451,6 @@ export default function ChurchDirectoryPage({
   // New Church Form State
   const [formName, setFormName] = useState("");
   const [formSlug, setFormSlug] = useState("");
-  const [formDenomination, setFormDenomination] = useState("Hội Thánh Tin Lành Việt Nam");
   const [formAddress, setFormAddress] = useState("");
   const [formStreamKey, setFormStreamKey] = useState("");
   const [formSchedule, setFormSchedule] = useState("Chúa Nhật: Lễ 1 (08:00) • Lễ 2 (09:30)");
@@ -505,7 +501,6 @@ export default function ChurchDirectoryPage({
               id: p._id || p.id,
               churchSlug: p.churchSlug,
               churchName: p.churchName || p.author?.name || "Hội Thánh Tin Lành",
-              denomination: p.churchDenomination || "Hội Thánh Tin Lành Việt Nam",
               avatar: getChurchAvatar(
                 p.churchName || p.author?.name || "Hội Thánh",
                 p.churchSlug,
@@ -973,8 +968,6 @@ export default function ChurchDirectoryPage({
   };
 
   // Filter churches
-  const [denominationFilter, setDenominationFilter] = useState<string>("all");
-
   const filteredChurches = churches.filter((church) => {
     const matchesSearch =
       church.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -983,12 +976,7 @@ export default function ChurchDirectoryPage({
       (church.profileConfig?.leadPastor &&
         church.profileConfig.leadPastor.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesDenom =
-      denominationFilter === "all" ||
-      (church.denomination &&
-        church.denomination.toLowerCase().includes(denominationFilter.toLowerCase()));
-
-    return matchesSearch && matchesDenom;
+    return matchesSearch;
   });
 
   // Filter feed posts across all churches
@@ -1040,7 +1028,6 @@ export default function ChurchDirectoryPage({
         body: JSON.stringify({
           churchName: formName,
           slug: formSlug,
-          denomination: formDenomination,
           address: formAddress || "Việt Nam",
           streamKey: formStreamKey,
           liveSchedule: formSchedules.length > 0
@@ -1660,7 +1647,7 @@ export default function ChurchDirectoryPage({
                           </span>
                         ) : (
                           <span className="inline-block px-1 sm:px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-medium bg-black/60 text-gold-300 border border-white/10 truncate max-w-full">
-                            {church.denomination?.replace("Hội Thánh Tin Lành", "HTTL") || "Chúa Nhật"}
+                            {church.address?.split(",").pop()?.trim() || "Chúa Nhật"}
                           </span>
                         )}
                         <span className="font-serif text-[10px] sm:text-xs font-bold text-white block line-clamp-2 leading-tight drop-shadow-md">
@@ -2542,9 +2529,6 @@ export default function ChurchDirectoryPage({
 
                     <div className="flex-1 flex flex-col justify-between space-y-2">
                       <div>
-                        <span className="text-[11px] text-gold-400 font-serif">
-                          {church.denomination}
-                        </span>
                         <h4 className="font-serif text-lg font-bold text-white">
                           {church.name}
                         </h4>
@@ -2586,8 +2570,8 @@ export default function ChurchDirectoryPage({
           {/* TAB 3: BẢN ĐỒ & KHÁM PHÁ CÁC HỘI THÁNH GẦN TÔI */}
           {navTab === "churches" && (
             <div className="space-y-4">
-              {/* Directory Header & Denomination Filter Bar */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-sanctuary-900 via-[#10141f] to-[#0b0e16] border border-gold-400/30 space-y-3.5 shadow-md">
+              {/* Directory Header */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-sanctuary-900 via-[#10141f] to-[#0b0e16] border border-gold-400/30 shadow-md">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-gold-400 text-[11px] font-serif uppercase tracking-wider font-bold">
@@ -2616,30 +2600,6 @@ export default function ChurchDirectoryPage({
                       <span>Đăng Ký Hội Thánh Mới</span>
                     </button>
                   </div>
-                </div>
-
-                {/* Denomination Filter Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  {[
-                    { id: "all", label: "Tất cả Hệ phái" },
-                    { id: "Tin Lành Việt Nam", label: "HTTL Việt Nam" },
-                    { id: "Báp-tít", label: "Báp-tít" },
-                    { id: "Trưởng Lão", label: "Trưởng Lão" },
-                    { id: "Liên Hữu", label: "Liên Hữu Cơ Đốc" },
-                    { id: "Ân Điển", label: "Độc Lập / Ân Điển" },
-                  ].map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => setDenominationFilter(d.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-serif whitespace-nowrap transition-all cursor-pointer border ${denominationFilter === d.id
-                        ? "bg-gold-400 text-sanctuary-950 font-bold border-gold-300 shadow-sm"
-                        : "bg-sanctuary-850/80 text-sanctuary-300 hover:text-white border-white/[0.08]"
-                        }`}
-                    >
-                      {d.label}
-                    </button>
-                  ))}
                 </div>
               </div>
 
@@ -2962,31 +2922,6 @@ export default function ChurchDirectoryPage({
                     className="w-full bg-sanctuary-850 border border-white/[0.08] focus:border-gold-400/60 rounded-xl px-3.5 py-2.5 text-xs text-sanctuary-100 font-mono placeholder-sanctuary-500 focus:outline-none"
                   />
                 </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-sanctuary-200">
-                  Hệ phái Hội Thánh
-                </label>
-                <select
-                  value={formDenomination}
-                  onChange={(e) => setFormDenomination(e.target.value)}
-                  className="w-full bg-sanctuary-850 border border-white/[0.08] focus:border-gold-400/60 rounded-xl px-3.5 py-2.5 text-xs text-sanctuary-200 focus:outline-none"
-                >
-                  <option value="Hội Thánh Tin Lành Việt Nam">
-                    Hội Thánh Tin Lành Việt Nam
-                  </option>
-                  <option value="Hội Thánh Báp-tít Việt Nam">
-                    Hội Thánh Báp-tít Việt Nam
-                  </option>
-                  <option value="Hội Thánh Trưởng Lão">Hội Thánh Trưởng Lão</option>
-                  <option value="Hội Thánh Liên Hữu Cơ Đốc">
-                    Hội Thánh Liên Hữu Cơ Đốc
-                  </option>
-                  <option value="Hội Thánh Độc Lập / Ân Điển">
-                    Hội Thánh Độc Lập / Ân Điển
-                  </option>
-                </select>
               </div>
 
               <div className="space-y-1">

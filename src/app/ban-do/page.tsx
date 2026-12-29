@@ -72,7 +72,6 @@ export default async function ChurchMapPage() {
       _id: c._id.toString(),
       name: c.name,
       slug: c.slug,
-      denomination: c.denomination,
       address: c.address,
       liveSchedule: c.liveSchedule,
       profileConfig: c.profileConfig

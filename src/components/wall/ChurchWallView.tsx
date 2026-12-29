@@ -231,7 +231,6 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
     avatarUrl: string;
     slogan: string;
     name: string;
-    denomination: string;
     about: string;
     leadPastor: string;
     liveSchedule: string;
@@ -256,7 +255,6 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
     avatarUrl: church.profileConfig?.avatarUrl || "",
     slogan: church.profileConfig?.slogan || "",
     name: church.name || "",
-    denomination: church.denomination || "",
     about: church.profileConfig?.about || "",
     leadPastor: church.profileConfig?.leadPastor || "",
     liveSchedule: church.liveSchedule || "",
@@ -328,7 +326,6 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
       avatarUrl: church.profileConfig?.avatarUrl || "",
       slogan: church.profileConfig?.slogan || "",
       name: church.name || "",
-      denomination: church.denomination || "",
       about: church.profileConfig?.about || "",
       leadPastor: church.profileConfig?.leadPastor || "",
       liveSchedule: church.liveSchedule || "",
@@ -682,7 +679,6 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
         body: JSON.stringify({
           churchSlug: church.slug,
           name: profileFormData.name.trim(),
-          denomination: profileFormData.denomination.trim(),
           address: profileFormData.address.trim(),
           liveSchedule: scheduleSummary,
           worshipSchedules: profileFormData.worshipSchedules,
@@ -710,7 +706,6 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
       if (json.success && json.data) {
         updateChurch({
           name: profileFormData.name.trim(),
-          denomination: profileFormData.denomination.trim(),
           address: profileFormData.address.trim(),
           liveSchedule: scheduleSummary,
           worshipSchedules: profileFormData.worshipSchedules,
@@ -1081,10 +1076,6 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       </span>
                     )}
                   </h1>
-
-                  <p className="text-xs sm:text-sm text-[#c5a059] font-serif font-medium">
-                    {church.denomination || "Hội Thánh Tin Lành Việt Nam"}
-                  </p>
 
                   <a
                     href={getChurchGoogleMapsUrl(church.address, church.name, church.profileConfig?.googleMapUrl)}
@@ -2782,33 +2773,18 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
                     <div className="space-y-1">
                       <label className="text-xs font-serif font-bold text-stone-200">
-                        Giáo hạt / Hệ phái
+                        Mục sư Quản Nhiệm
                       </label>
                       <input
                         type="text"
-                        placeholder="Hội Thánh Tin Lành Việt Nam..."
-                        value={profileFormData.denomination}
+                        placeholder="Mục sư..."
+                        value={profileFormData.leadPastor}
                         onChange={(e) =>
-                          setProfileFormData((prev) => ({ ...prev, denomination: e.target.value }))
+                          setProfileFormData((prev) => ({ ...prev, leadPastor: e.target.value }))
                         }
                         className="w-full bg-stone-900 border border-stone-800 focus:border-[#c5a059] rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none"
                       />
                     </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-serif font-bold text-stone-200">
-                      Mục sư Quản Nhiệm
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Mục sư..."
-                      value={profileFormData.leadPastor}
-                      onChange={(e) =>
-                        setProfileFormData((prev) => ({ ...prev, leadPastor: e.target.value }))
-                      }
-                      className="w-full bg-stone-900 border border-stone-800 focus:border-[#c5a059] rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none"
-                    />
                   </div>
 
                   {/* Multi-Worship Schedules Editor */}

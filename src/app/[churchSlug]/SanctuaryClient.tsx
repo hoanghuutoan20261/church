@@ -143,9 +143,9 @@ function WorshipSanctuaryScreen() {
     <div className="bg-sanctuary-950 border border-white/[0.08] rounded-lg p-3.5 sm:p-5 shadow-sm space-y-3 sm:space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5 sm:pb-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] tracking-wider uppercase font-semibold text-gold-400 font-sans">
-              {church.denomination || "Hội Thánh Tin Lành"}
+              {church.name}
             </span>
             {church.address && (
               <a

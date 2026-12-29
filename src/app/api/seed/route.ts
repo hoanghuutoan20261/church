@@ -9,7 +9,7 @@ const initialChurchesData = [
   {
     name: "Hội Thánh Tin Lành Lời Ban Sự Sống",
     slug: "loibansusong",
-    denomination: "Hội Thánh Tin Lành Việt Nam",
+    denomination: "",
     address: "Số 123 Đường Nguyễn Tri Phương, Quận 10, TP. Hồ Chí Minh",
     streamKey: "lbs-sunday",
     themeConfig: {
@@ -28,7 +28,7 @@ const initialChurchesData = [
   {
     name: "Hội Thánh Tin Lành Ân Điển",
     slug: "andien",
-    denomination: "Hội Thánh Báp-tít Việt Nam",
+    denomination: "",
     address: "Số 45 Đường Trần Phú, Quận Hải Châu, TP. Đà Nẵng",
     streamKey: "andien-sunday",
     themeConfig: {

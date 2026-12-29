@@ -126,7 +126,6 @@ export default async function ProvinceChurchesPage({ params }: PageProps) {
       id: c._id.toString(),
       name: c.name as string,
       slug: c.slug as string,
-      denomination: (c.denomination || "Hội Thánh Tin Lành Việt Nam") as string,
       address: (c.address || "Việt Nam") as string,
       liveSchedule: (c.liveSchedule || "Chúa Nhật hằng tuần") as string,
       leadPastor: (c.profileConfig?.leadPastor || "Mục sư Quản Nhiệm") as string,
@@ -298,7 +297,6 @@ export default async function ProvinceChurchesPage({ params }: PageProps) {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gold-400 font-serif">{c.denomination}</p>
                       </div>
                     </div>
 

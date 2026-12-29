@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
         ...p,
         _id: (p._id as any).toString(),
         churchName: church?.name || p.author?.name || "Hội Thánh",
-        churchDenomination: church?.denomination || "Hội Thánh Tin Lành",
+        churchDenomination: "",
         churchAvatar: church?.profileConfig?.avatarUrl || p.author?.avatarUrl,
       };
     });

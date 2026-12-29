@@ -21,7 +21,7 @@ interface ReportData {
   church: {
     name: string;
     slug: string;
-    denomination: string;
+    denomination?: string;
     address: string;
     leadPastor: string;
   };
@@ -146,7 +146,6 @@ export const AdminMonthlyReport: React.FC<{ churchSlug?: string }> = ({ churchSl
     const rows: string[][] = [
       ["BÁO CÁO MỤC VỤ HÀNG THÁNG", report.monthLabel],
       ["Hội Thánh", report.church.name],
-      ["Hệ phái", report.church.denomination],
       ["Mục sư Quản nhiệm", report.church.leadPastor],
       ["Ngày xuất báo cáo", new Date().toLocaleString("vi-VN")],
       [],
@@ -282,7 +281,7 @@ export const AdminMonthlyReport: React.FC<{ churchSlug?: string }> = ({ churchSl
 <body>
   <div class="header">
     <h1>Báo Cáo Mục Vụ — ${escapeHtml(report.monthLabel)}</h1>
-    <p><strong>${escapeHtml(report.church.name)}</strong> (${escapeHtml(report.church.denomination)})</p>
+    <p><strong>${escapeHtml(report.church.name)}</strong></p>
     <p>Địa chỉ: ${escapeHtml(report.church.address)} • Xuất ngày ${new Date().toLocaleDateString("vi-VN")}</p>
   </div>
 

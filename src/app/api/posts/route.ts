@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
       return {
         ...post,
         churchName: church?.name || post.author?.name || "Hội Thánh Tin Lành",
-        churchDenomination: church?.denomination || "Hội Thánh Tin Lành Việt Nam",
+        churchDenomination: "",
         churchAvatar: getChurchAvatar(
           church?.name || post.author?.name || "Hội Thánh",
           post.churchSlug,
@@ -190,7 +190,7 @@ export async function POST(req: NextRequest) {
     const enrichedPost = {
       ...newPost.toObject(),
       churchName: church.name,
-      churchDenomination: church.denomination || "Hội Thánh Tin Lành Việt Nam",
+      churchDenomination: "",
       churchAvatar: getChurchAvatar(
         church.name,
         church.slug,

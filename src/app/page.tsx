@@ -136,7 +136,6 @@ export default async function HomePage() {
         _id: c._id.toString(),
         name: c.name,
         slug: c.slug,
-        denomination: c.denomination || "Hội Thánh Tin Lành Việt Nam",
         address: c.address || "Việt Nam",
         streamKey: c.streamKey || "",
         liveSchedule: c.liveSchedule || "Chúa Nhật: 08:30 - 11:00",
@@ -199,7 +198,6 @@ export default async function HomePage() {
           id: p._id.toString(),
           churchSlug: p.churchSlug,
           churchName,
-          denomination: ch?.denomination || "Hội Thánh Tin Lành Việt Nam",
           avatar: getChurchAvatar(
             churchName,
             p.churchSlug,

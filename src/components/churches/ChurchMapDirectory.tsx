@@ -162,8 +162,7 @@ export const ChurchMapDirectory: React.FC<{ churches: DirectoryChurch[] }> = ({
         const match =
           c.name.toLowerCase().includes(q) ||
           (c.address || "").toLowerCase().includes(q) ||
-          c.provinceName.toLowerCase().includes(q) ||
-          (c.denomination || "").toLowerCase().includes(q);
+          c.provinceName.toLowerCase().includes(q);
         if (!match) return false;
       }
       return true;
@@ -663,9 +662,6 @@ export const ChurchMapDirectory: React.FC<{ churches: DirectoryChurch[] }> = ({
                       <h3 className="font-serif text-sm font-bold text-sanctuary-100 line-clamp-1">
                         {church.name}
                       </h3>
-                      <p className="text-[11px] text-sanctuary-400 truncate">
-                        {church.denomination || "Hội Thánh Tin Lành"}
-                      </p>
                     </div>
                   </div>
 

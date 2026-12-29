@@ -67,7 +67,6 @@ export interface CurrentChurchInfo {
 const defaultChurchInfo: CurrentChurchInfo = {
   name: worshipData.churchName,
   slug: "loibansusong",
-  denomination: "Hội Thánh Tin Lành Việt Nam",
   address: "Phòng Nhóm Trực Tuyến - Thánh Đường Trung Tâm",
   streamKey: "lbs-sunday",
   streamType: "youtube",

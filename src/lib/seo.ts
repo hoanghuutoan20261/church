@@ -135,7 +135,7 @@ export function buildChurchJsonLd(church: {
     name: church.name,
     description:
       church.profileConfig?.about ||
-      `${church.name} (${church.denomination || "Hội Thánh Tin Lành Việt Nam"}) tại ${church.address || "Việt Nam"}. Lịch thờ phượng: ${church.liveSchedule || "Chúa Nhật hằng tuần"}.`,
+      `${church.name} tại ${church.address || "Việt Nam"}. Lịch thờ phượng: ${church.liveSchedule || "Chúa Nhật hằng tuần"}.`,
     url,
     address: {
       "@type": "PostalAddress",

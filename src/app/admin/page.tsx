@@ -84,7 +84,7 @@ interface ChurchConfig {
   _id: string;
   name: string;
   slug: string;
-  denomination: string;
+  denomination?: string;
   address: string;
   streamKey: string;
   streamType?: "youtube" | "facebook" | "mediamtx" | "custom_hls";
@@ -314,7 +314,6 @@ export default function ChurchAdminDashboard() {
 
   const [churchInfoForm, setChurchInfoForm] = useState({
     name: "",
-    denomination: "",
     address: "",
     liveSchedule: "",
     worshipSchedules: [] as IWorshipScheduleItem[],
@@ -418,7 +417,6 @@ export default function ChurchAdminDashboard() {
 
           setChurchInfoForm({
             name: ch.name || "",
-            denomination: ch.denomination || "",
             address: ch.address || "",
             liveSchedule: ch.liveSchedule || "",
             worshipSchedules: ch.worshipSchedules || [],
@@ -2976,23 +2974,6 @@ export default function ChurchAdminDashboard() {
                           setChurchInfoForm({
                             ...churchInfoForm,
                             name: e.target.value,
-                          })
-                        }
-                        className="w-full bg-[#14161a] border border-stone-700 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-[#c5a059]"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs text-stone-300 font-medium">
-                        Giáo Hạt / Hệ Phái:
-                      </label>
-                      <input
-                        type="text"
-                        value={churchInfoForm.denomination}
-                        onChange={(e) =>
-                          setChurchInfoForm({
-                            ...churchInfoForm,
-                            denomination: e.target.value,
                           })
                         }
                         className="w-full bg-[#14161a] border border-stone-700 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-[#c5a059]"
