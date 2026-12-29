@@ -14,7 +14,6 @@ import {
   VietnamRegion,
   detectChurchProvince,
 } from "@/lib/vietnamProvinces";
-import { isEffectivelyLive } from "@/lib/churchStatus";
 import {
   SITE_URL,
   buildBreadcrumbJsonLd,
@@ -88,10 +87,8 @@ export default async function ChurchMapPage() {
       currentService: c.currentService
         ? {
             title: c.currentService.title,
-            isLive: isEffectivelyLive(c.currentService, c.updatedAt),
-            viewersCount: isEffectivelyLive(c.currentService, c.updatedAt)
-              ? c.currentService.viewersCount || 0
-              : 0,
+            isLive: Boolean(c.currentService.isLive),
+            viewersCount: c.currentService.viewersCount || 0,
           }
         : undefined,
       isVerified: Boolean(c.isVerified),

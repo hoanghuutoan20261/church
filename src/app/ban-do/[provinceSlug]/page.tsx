@@ -23,7 +23,6 @@ import {
   formatDistanceKm,
   haversineDistanceKm,
 } from "@/lib/vietnamProvinces";
-import { isEffectivelyLive } from "@/lib/churchStatus";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { ChurchFollowButton } from "@/components/common/ChurchFollowButton";
 import {
@@ -133,7 +132,7 @@ export default async function ProvinceChurchesPage({ params }: PageProps) {
       leadPastor: (c.profileConfig?.leadPastor || "Mục sư Quản Nhiệm") as string,
       avatarUrl: getChurchAvatar(c.name, c.slug, c.profileConfig?.avatarUrl),
       googleMapUrl: c.profileConfig?.googleMapUrl || "",
-      isLive: isEffectivelyLive(c.currentService, c.updatedAt),
+      isLive: Boolean(c.currentService?.isLive),
       isVerified: Boolean(c.isVerified),
       isReferenceListing: Boolean(c.isReferenceListing),
       detectedProvince: detected,

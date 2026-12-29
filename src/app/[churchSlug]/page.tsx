@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { buildHlsStreamUrl } from "@/lib/streamConfig";
 import { EMPTY_BANKING_CONFIG, sanitizeBankingConfig } from "@/lib/vietnamBanks";
-import { isEffectivelyLive } from "@/lib/churchStatus";
 import { detectChurchProvince } from "@/lib/vietnamProvinces";
 import {
   SITE_URL,
@@ -191,8 +190,6 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
     );
   }
 
-  const effectiveLive = isEffectivelyLive(churchDoc.currentService, churchDoc.updatedAt);
-
   // Map database document to clean client-ready format
   const churchData: CurrentChurchInfo = {
     _id: (churchDoc._id as any).toString(),
@@ -231,8 +228,8 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
           speakerTitle: churchDoc.currentService.speakerTitle || "Diễn giả",
           scriptureReference: churchDoc.currentService.scriptureReference,
           welcomeMessage: churchDoc.currentService.welcomeMessage,
-          isLive: effectiveLive,
-          viewersCount: effectiveLive ? churchDoc.currentService.viewersCount || 0 : 0,
+          isLive: Boolean(churchDoc.currentService.isLive),
+          viewersCount: churchDoc.currentService.viewersCount || 0,
           stages:
             Array.isArray(churchDoc.currentService.stages) &&
             churchDoc.currentService.stages.length > 0
@@ -302,7 +299,7 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
     description: `Thờ phượng Chúa Nhật tại ${churchDoc.name} (${churchDoc.liveSchedule || "Chúa Nhật hằng tuần"}).`,
   };
 
-  const jsonLdBroadcast = effectiveLive
+  const jsonLdBroadcast = churchDoc.currentService?.isLive
     ? {
         "@context": "https://schema.org",
         "@type": "BroadcastEvent",

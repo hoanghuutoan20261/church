@@ -3,7 +3,6 @@ import { connectDB } from "@/lib/mongoose";
 import { Church } from "@/models/Church";
 import { getChurchAvatar } from "@/lib/churchAvatar";
 import { realtimeHub } from "@/lib/realtimeHub";
-import { isEffectivelyLive } from "@/lib/churchStatus";
 import {
   EMPTY_BANKING_CONFIG,
   normalizeBankingInput,
@@ -33,15 +32,6 @@ export async function GET(req: NextRequest) {
       }
 
       const activeViewers = realtimeHub.getViewersCount(church.slug);
-      const effectiveLive = isEffectivelyLive(church.currentService, church.updatedAt);
-
-      // Auto-heal stale stuck isLive in background
-      if (church.currentService?.isLive && !effectiveLive) {
-        Church.updateOne(
-          { _id: church._id },
-          { $set: { "currentService.isLive": false, "currentService.viewersCount": 0 } }
-        ).catch(() => {});
-      }
 
       return NextResponse.json({
         success: true,
@@ -53,10 +43,7 @@ export async function GET(req: NextRequest) {
           currentService: church.currentService
             ? {
                 ...church.currentService,
-                isLive: effectiveLive,
-                viewersCount: effectiveLive
-                  ? Math.max(1, activeViewers || church.currentService.viewersCount || 1)
-                  : 0,
+                viewersCount: Math.max(1, activeViewers || church.currentService.viewersCount || 1),
               }
             : undefined,
           profileConfig: {
@@ -86,37 +73,16 @@ export async function GET(req: NextRequest) {
 
     const churches = await Church.find(query).sort({ createdAt: -1 }).lean();
 
-    const staleIds: any[] = [];
-    const enrichedChurches = churches.map((c: any) => {
-      const effectiveLive = isEffectivelyLive(c.currentService, c.updatedAt);
-      if (c.currentService?.isLive && !effectiveLive) {
-        staleIds.push(c._id);
-      }
-      return {
-        ...c,
-        bankingConfig: c.isReferenceListing
-          ? EMPTY_BANKING_CONFIG
-          : sanitizeBankingConfig(c.bankingConfig),
-        currentService: c.currentService
-          ? {
-              ...c.currentService,
-              isLive: effectiveLive,
-              viewersCount: effectiveLive ? c.currentService.viewersCount || 0 : 0,
-            }
-          : undefined,
-        profileConfig: {
-          ...c.profileConfig,
-          avatarUrl: getChurchAvatar(c.name, c.slug, c.profileConfig?.avatarUrl),
-        },
-      };
-    });
-
-    if (staleIds.length > 0) {
-      Church.updateMany(
-        { _id: { $in: staleIds } },
-        { $set: { "currentService.isLive": false, "currentService.viewersCount": 0 } }
-      ).catch(() => {});
-    }
+    const enrichedChurches = churches.map((c: any) => ({
+      ...c,
+      bankingConfig: c.isReferenceListing
+        ? EMPTY_BANKING_CONFIG
+        : sanitizeBankingConfig(c.bankingConfig),
+      profileConfig: {
+        ...c.profileConfig,
+        avatarUrl: getChurchAvatar(c.name, c.slug, c.profileConfig?.avatarUrl),
+      },
+    }));
 
     return NextResponse.json({
       success: true,

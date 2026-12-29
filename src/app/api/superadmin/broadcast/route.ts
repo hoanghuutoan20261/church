@@ -48,7 +48,6 @@ export async function POST(req: NextRequest) {
 
     if (action === "start") {
       church.currentService.isLive = true;
-      church.currentService.liveStartedAt = new Date();
       if (title) church.currentService.title = title.trim();
       if (speaker) church.currentService.speaker = speaker.trim();
       if (scriptureReference) church.currentService.scriptureReference = scriptureReference.trim();
@@ -56,7 +55,6 @@ export async function POST(req: NextRequest) {
       else if (church.currentService.viewersCount === 0) church.currentService.viewersCount = 120;
     } else if (action === "stop") {
       church.currentService.isLive = false;
-      church.currentService.liveStartedAt = null;
       church.currentService.viewersCount = 0;
     } else if (action === "update") {
       if (title) church.currentService.title = title.trim();

@@ -149,8 +149,6 @@ export async function PUT(req: NextRequest) {
     const wasLive = Boolean(church.currentService?.isLive);
 
     if (currentService) {
-      const nextIsLive =
-        currentService.isLive ?? church.currentService?.isLive ?? false;
       church.currentService = {
         title: currentService.title ?? church.currentService?.title ?? "",
         speaker: currentService.speaker ?? church.currentService?.speaker ?? "",
@@ -166,12 +164,7 @@ export async function PUT(req: NextRequest) {
           currentService.welcomeMessage ??
           church.currentService?.welcomeMessage ??
           "",
-        isLive: nextIsLive,
-        liveStartedAt: nextIsLive
-          ? !wasLive
-            ? new Date()
-            : church.currentService?.liveStartedAt || new Date()
-          : null,
+        isLive: currentService.isLive ?? church.currentService?.isLive ?? false,
         viewersCount:
           currentService.viewersCount ??
           church.currentService?.viewersCount ??

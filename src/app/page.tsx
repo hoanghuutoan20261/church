@@ -8,7 +8,6 @@ import { DailyVerse } from "@/models/DailyVerse";
 import { getAutoDailyVerse, formatDateToISO } from "@/lib/defaultDailyVerses";
 import { getChurchAvatar } from "@/lib/churchAvatar";
 import { EMPTY_BANKING_CONFIG, sanitizeBankingConfig } from "@/lib/vietnamBanks";
-import { isEffectivelyLive } from "@/lib/churchStatus";
 import { detectChurchProvince, VIETNAM_PROVINCES } from "@/lib/vietnamProvinces";
 import {
   SITE_URL,
@@ -169,10 +168,8 @@ export default async function HomePage() {
               speakerTitle: c.currentService.speakerTitle || "Diễn giả",
               scriptureReference: c.currentService.scriptureReference || "",
               welcomeMessage: c.currentService.welcomeMessage || "",
-              isLive: isEffectivelyLive(c.currentService, c.updatedAt),
-              viewersCount: isEffectivelyLive(c.currentService, c.updatedAt)
-                ? c.currentService.viewersCount || 0
-                : 0,
+              isLive: Boolean(c.currentService.isLive),
+              viewersCount: c.currentService.viewersCount || 0,
             }
           : undefined,
         bankingConfig: c.isReferenceListing

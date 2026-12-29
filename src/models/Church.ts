@@ -26,7 +26,6 @@ export interface ICurrentService {
   scriptureReference: string;
   welcomeMessage: string;
   isLive: boolean;
-  liveStartedAt?: Date | null;
   viewersCount: number;
   stages?: IServiceStage[];
 }
@@ -258,10 +257,6 @@ const ChurchSchema = new Schema<IChurch>(
         type: Boolean,
         default: false,
       },
-      liveStartedAt: {
-        type: Date,
-        default: null,
-      },
       viewersCount: {
         type: Number,
         default: 0,
@@ -381,8 +376,7 @@ if (
   (!mongoose.models.Church.schema.path("currentService.stages") ||
     !mongoose.models.Church.schema.path("isHidden") ||
     !mongoose.models.Church.schema.path("isVerified") ||
-    !mongoose.models.Church.schema.path("isReferenceListing") ||
-    !mongoose.models.Church.schema.path("currentService.liveStartedAt"))
+    !mongoose.models.Church.schema.path("isReferenceListing"))
 ) {
   delete mongoose.models.Church;
 }
