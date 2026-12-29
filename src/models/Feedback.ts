@@ -4,7 +4,7 @@ export interface IFeedback extends Document {
   senderName: string;
   contact?: string;
   role: "believer" | "pastor" | "tech_team" | "visitor";
-  category: "suggestion" | "bug" | "ui_ux" | "church_support" | "compliment";
+  category: "suggestion" | "bug" | "ui_ux" | "church_support" | "compliment" | "claim_church";
   rating: number;
   message: string;
   churchSlug?: string;
@@ -34,7 +34,7 @@ const FeedbackSchema = new Schema<IFeedback>(
     },
     category: {
       type: String,
-      enum: ["suggestion", "bug", "ui_ux", "church_support", "compliment"],
+      enum: ["suggestion", "bug", "ui_ux", "church_support", "compliment", "claim_church"],
       default: "suggestion",
       index: true,
     },

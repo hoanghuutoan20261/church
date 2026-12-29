@@ -19,7 +19,8 @@ import {
   Video,
 } from "lucide-react";
 import { buildHlsStreamUrl } from "@/lib/streamConfig";
-import { sanitizeBankingConfig } from "@/lib/vietnamBanks";
+import { EMPTY_BANKING_CONFIG, sanitizeBankingConfig } from "@/lib/vietnamBanks";
+import { isEffectivelyLive } from "@/lib/churchStatus";
 import { detectChurchProvince } from "@/lib/vietnamProvinces";
 import {
   SITE_URL,
@@ -190,6 +191,8 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
     );
   }
 
+  const effectiveLive = isEffectivelyLive(churchDoc.currentService, churchDoc.updatedAt);
+
   // Map database document to clean client-ready format
   const churchData: CurrentChurchInfo = {
     _id: (churchDoc._id as any).toString(),
@@ -203,8 +206,12 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
       (churchDoc as any).streamUrl?.trim() ||
       buildHlsStreamUrl(churchDoc.streamKey),
     themeConfig: churchDoc.themeConfig,
-    // Không dùng ngân hàng mặc định: chưa cài đặt → trống → ẩn nút Dâng Hiến
-    bankingConfig: sanitizeBankingConfig(churchDoc.bankingConfig),
+    // Không dùng ngân hàng mặc định; và ẩn hoàn toàn VietQR với điểm nhóm "Thông tin tham khảo" chưa xác minh
+    bankingConfig: churchDoc.isReferenceListing
+      ? EMPTY_BANKING_CONFIG
+      : sanitizeBankingConfig(churchDoc.bankingConfig),
+    isVerified: Boolean(churchDoc.isVerified),
+    isReferenceListing: Boolean(churchDoc.isReferenceListing),
     profileConfig: churchDoc.profileConfig,
     liveSchedule: churchDoc.liveSchedule || "Chúa Nhật, 09:00 - 11:15",
     worshipSchedules: churchDoc.worshipSchedules && churchDoc.worshipSchedules.length > 0
@@ -224,8 +231,8 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
           speakerTitle: churchDoc.currentService.speakerTitle || "Diễn giả",
           scriptureReference: churchDoc.currentService.scriptureReference,
           welcomeMessage: churchDoc.currentService.welcomeMessage,
-          isLive: Boolean(churchDoc.currentService.isLive),
-          viewersCount: churchDoc.currentService.viewersCount || 0,
+          isLive: effectiveLive,
+          viewersCount: effectiveLive ? churchDoc.currentService.viewersCount || 0 : 0,
           stages:
             Array.isArray(churchDoc.currentService.stages) &&
             churchDoc.currentService.stages.length > 0
@@ -295,7 +302,7 @@ export default async function ChurchSanctuaryPage({ params, searchParams }: Page
     description: `Thờ phượng Chúa Nhật tại ${churchDoc.name} (${churchDoc.liveSchedule || "Chúa Nhật hằng tuần"}).`,
   };
 
-  const jsonLdBroadcast = churchDoc.currentService?.isLive
+  const jsonLdBroadcast = effectiveLive
     ? {
         "@context": "https://schema.org",
         "@type": "BroadcastEvent",

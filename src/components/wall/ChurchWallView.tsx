@@ -12,6 +12,7 @@ import { getChurchGoogleMapsUrl } from "@/lib/mapUtils";
 import { BankSelect } from "@/components/common/BankSelect";
 import { SermonVideoEmbed } from "@/components/common/SermonVideoEmbed";
 import { ChurchFollowButton } from "@/components/common/ChurchFollowButton";
+import { ClaimChurchModal } from "@/components/modals/ClaimChurchModal";
 import {
   buildTransferContent,
   buildVietQrImageUrl,
@@ -183,6 +184,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
   const [sermonSearch, setSermonSearch] = useState<string>("");
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showContactModal, setShowContactModal] = useState<boolean>(false);
+  const [showClaimModal, setShowClaimModal] = useState<boolean>(false);
   const [selectedLightboxImage, setSelectedLightboxImage] = useState<{
     url: string;
     title?: string;
@@ -1065,12 +1067,19 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                 <div className="space-y-1 min-w-0 pb-0.5">
                   <h1 className="font-serif text-xl sm:text-2xl md:text-[26px] font-bold text-stone-100 leading-snug">
                     <span>{church.name}</span>
-                    <span
-                      className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#c5a059]/15 border border-[#c5a059]/40 text-[#c5a059] align-middle ml-2 -mt-0.5"
-                      title="Trang thông tin đã xác thực"
-                    >
-                      <Check className="w-2.5 h-2.5 stroke-[2.75]" />
-                    </span>
+                    {church.isVerified && (
+                      <span
+                        className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-400 align-middle ml-2 -mt-0.5"
+                        title="Hội Thánh đã xác minh chính chủ trên Hội Thánh VN"
+                      >
+                        <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+                      </span>
+                    )}
+                    {church.isReferenceListing && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/35 align-middle ml-2 -mt-0.5">
+                        Thông tin tham khảo
+                      </span>
+                    )}
                   </h1>
 
                   <p className="text-xs sm:text-sm text-[#c5a059] font-serif font-medium">
@@ -1107,7 +1116,9 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
 
                 <div
                   className={`grid ${
-                    isBankingConfigured(church.bankingConfig) ? "grid-cols-2" : "grid-cols-3"
+                    !church.isReferenceListing && isBankingConfigured(church.bankingConfig)
+                      ? "grid-cols-2"
+                      : "grid-cols-3"
                   } sm:flex items-center gap-1.5`}
                 >
                   <ChurchFollowButton
@@ -1127,7 +1138,7 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                     <span>Cầu Nguyện</span>
                   </button>
 
-                  {isBankingConfigured(church.bankingConfig) && (
+                  {!church.isReferenceListing && isBankingConfigured(church.bankingConfig) && (
                     <button
                       onClick={() => openModal("giving")}
                       className="h-9 px-3 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 hover:border-stone-600 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
@@ -1171,6 +1182,34 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                 )}
               </div>
             </div>
+
+            {/* Seed & Claim Banner when listing is reference-only or unverified */}
+            {(church.isReferenceListing || (!church.isVerified && !isAuthorizedAdmin)) && (
+              <div className="pt-3 border-t border-stone-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <p className="text-stone-400 leading-relaxed">
+                  {church.isReferenceListing ? (
+                    <>
+                      <strong className="text-amber-400">Thông tin tham khảo:</strong>{" "}
+                      Trang này được khởi tạo từ danh bạ công khai (tính năng Dâng Hiến
+                      VietQR đang ẩn cho đến khi Hội Thánh xác minh chính chủ).
+                    </>
+                  ) : (
+                    <>
+                      Quý vị là Mục sư Quản Nhiệm hoặc Ban Chấp Sự của{" "}
+                      <strong className="text-stone-200">{church.name}</strong>?
+                    </>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowClaimModal(true)}
+                  className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-[#c5a059]/15 hover:bg-[#c5a059]/25 text-[#c5a059] border border-[#c5a059]/40 font-serif font-semibold text-xs inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                >
+                  <Shield className="w-3.5 h-3.5 shrink-0" />
+                  <span>Tôi là quản trị Hội Thánh này (Xác minh)</span>
+                </button>
+              </div>
+            )}
 
             {/* Slogan Motto Banner */}
             <div className="pt-3 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
@@ -1606,8 +1645,8 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
               </div>
             </div>
 
-            {/* Card 2: Dâng Hiến Mục Vụ (kèm mã VietQR minh họa) */}
-            {isBankingConfigured(church.bankingConfig) && church.bankingConfig && (
+            {/* Card 2: Dâng Hiến Mục Vụ (ẩn hoàn toàn với điểm nhóm Thông tin tham khảo) */}
+            {!church.isReferenceListing && isBankingConfigured(church.bankingConfig) && church.bankingConfig && (
               <div className={`bg-[#14161a] border border-stone-800 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-lg ${mobileWallTab === "gallery" ? "hidden lg:block" : "block"}`}>
                 <div className="flex items-center justify-between border-b border-stone-800 pb-3">
                   <h3 className="font-serif text-sm font-bold text-stone-100 flex items-center gap-2">
@@ -1657,10 +1696,17 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
                       {church.bankingConfig.accountHolder}
                     </div>
                     <p className="text-[10px] text-stone-500 pt-0.5">
-                      💡 Chạm vào mã QR để phóng to
+                      Chạm vào mã QR để phóng to
                     </p>
                   </div>
                 </div>
+                <p className="text-[10px] text-stone-500 leading-relaxed">
+                  hoithanhvn.com không thu hộ/giữ tiền — vui lòng đối chiếu tên chủ tài
+                  khoản trực tiếp với Hội Thánh trước khi chuyển.{" "}
+                  <Link href="/gioi-thieu#tai-chinh" className="text-[#c5a059] hover:underline">
+                    Minh bạch tài chính
+                  </Link>
+                </p>
               </div>
             )}
 
@@ -3229,6 +3275,13 @@ export const ChurchWallView: React.FC<ChurchWallViewProps> = ({
           </div>
         </div>
       )}
+      {/* Seed & Claim Verification Modal */}
+      <ClaimChurchModal
+        isOpen={showClaimModal}
+        onClose={() => setShowClaimModal(false)}
+        churchSlug={church.slug}
+        churchName={church.name}
+      />
     </div>
   );
 };

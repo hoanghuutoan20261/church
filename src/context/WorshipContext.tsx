@@ -52,6 +52,8 @@ export interface CurrentChurchInfo {
     }[];
   };
   liveSchedule?: string;
+  isVerified?: boolean;
+  isReferenceListing?: boolean;
   worshipSchedules?: {
     id?: string;
     title: string;

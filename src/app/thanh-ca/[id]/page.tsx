@@ -216,6 +216,20 @@ export default async function HymnDetailPage({ params }: PageProps) {
             ))}
           </div>
         </section>
+
+        {/* Attribution & Copyright Notice */}
+        <footer className="p-4 rounded-xl bg-sanctuary-950 border border-white/[0.06] text-[11px] text-sanctuary-400 leading-relaxed">
+          <strong className="text-sanctuary-200">Ghi nguồn &amp; Bản quyền:</strong> Tác
+          giả: {song.author}
+          {song.originalTitle ? ` • Nguyên tác: ${song.originalTitle}` : ""}. Nội dung lời
+          bài hát và hợp âm được chia sẻ nhằm phục vụ tập hát và thờ phượng phi thương mại
+          tại Hội Thánh. Nếu cần cập nhật ghi nguồn hoặc yêu cầu gỡ bỏ bản quyền, vui lòng
+          xem{" "}
+          <Link href="/gioi-thieu#ban-quyen" className="text-gold-400 hover:underline">
+            Chính sách Bản quyền
+          </Link>
+          .
+        </footer>
       </main>
     </div>
   );

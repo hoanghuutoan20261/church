@@ -130,7 +130,7 @@ export default function OpenGraphImage() {
               color: "#ffffff",
             }}
           >
-            Hội Thánh Tin Lành Việt Nam
+            Hội Thánh VN — Kết Nối Tin Lành
           </div>
           <div
             style={{

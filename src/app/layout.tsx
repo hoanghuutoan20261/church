@@ -28,26 +28,26 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://hoithanhvn.com"),
   title: {
-    default: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+    default: "Hội Thánh VN — Cổng Kết Nối & Thờ Phượng Trực Tuyến Tin Lành",
     template: "%s | Hội Thánh VN",
   },
   description:
-    "Cổng kết nối Hội Thánh Tin Lành Việt Nam: xem lễ thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca có hợp âm & bản đồ Hội Thánh gần bạn.",
+    "Nền tảng công nghệ độc lập kết nối các Hội Thánh Tin Lành tại Việt Nam: thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca có hợp âm & bản đồ Hội Thánh.",
   keywords: [
-    "hội thánh tin lành việt nam",
+    "hội thánh vn",
+    "hội thánh tin lành trực tuyến",
     "thờ phượng trực tuyến",
     "nhà thờ tin lành gần đây",
     "bài giảng tin lành",
     "trực tiếp chúa nhật",
     "đọc kinh thánh online",
     "thánh ca tin lành hợp âm",
-    "hội thánh online",
     "cầu nguyện trực tuyến",
     "hoithanhvn",
   ],
-  authors: [{ name: "Hội Thánh Tin Lành Việt Nam", url: "https://hoithanhvn.com" }],
-  creator: "Hội Thánh Tin Lành Việt Nam",
-  publisher: "Hội Thánh Tin Lành Việt Nam",
+  authors: [{ name: "Hội Thánh VN", url: "https://hoithanhvn.com" }],
+  creator: "Hội Thánh VN",
+  publisher: "Hội Thánh VN",
   formatDetection: {
     email: false,
     address: true,
@@ -60,24 +60,24 @@ export const metadata: Metadata = {
     type: "website",
     locale: "vi_VN",
     url: "https://hoithanhvn.com",
-    siteName: "Hội Thánh Tin Lành Việt Nam",
-    title: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+    siteName: "Hội Thánh VN",
+    title: "Hội Thánh VN — Cổng Kết Nối & Thờ Phượng Trực Tuyến Tin Lành",
     description:
-      "Xem lễ thờ phượng Chúa Nhật trực tuyến, bài giảng video, Kinh Thánh 1 năm, Thánh Ca & Hợp Âm và tìm Hội Thánh Tin Lành gần bạn.",
+      "Nền tảng độc lập hỗ trợ các Hội Thánh Tin Lành tại Việt Nam thờ phượng trực tuyến, đọc Kinh Thánh 66 sách, Thánh Ca & Hợp Âm và tìm điểm nhóm gần bạn.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+        alt: "Hội Thánh VN — Cổng Kết Nối & Thờ Phượng Trực Tuyến Tin Lành",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+    title: "Hội Thánh VN — Thờ Phượng Trực Tuyến, Kinh Thánh & Thánh Ca",
     description:
-      "Xem lễ thờ phượng Chúa Nhật trực tuyến, bài giảng video, Kinh Thánh 1 năm & Bản đồ Hội Thánh Tin Lành toàn quốc.",
+      "Xem lễ thờ phượng trực tuyến, đọc Kinh Thánh 66 sách, Thánh Ca & Hợp Âm và tìm Hội Thánh Tin Lành gần bạn.",
     images: ["/opengraph-image"],
   },
   robots: {
@@ -109,11 +109,11 @@ const jsonLdWebsite = {
     {
       "@type": "WebSite",
       "@id": "https://hoithanhvn.com/#website",
-      name: "Hội Thánh Tin Lành Việt Nam",
-      alternateName: ["Hội Thánh VN", "Hội Thánh Tin Lành Việt Nam Online"],
+      name: "Hội Thánh VN — Cổng Kết Nối & Thờ Phượng Trực Tuyến Tin Lành",
+      alternateName: ["Hội Thánh VN", "hoithanhvn.com"],
       url: "https://hoithanhvn.com",
       description:
-        "Cổng kết nối các Hội Thánh Tin Lành Việt Nam: thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca & Hợp Âm và bản đồ Hội Thánh toàn quốc.",
+        "Nền tảng công nghệ độc lập kết nối các Hội Thánh Tin Lành tại Việt Nam: thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca & Hợp Âm.",
       inLanguage: "vi-VN",
       potentialAction: {
         "@type": "SearchAction",
@@ -124,7 +124,7 @@ const jsonLdWebsite = {
     {
       "@type": "Organization",
       "@id": "https://hoithanhvn.com/#organization",
-      name: "Hội Thánh Tin Lành Việt Nam — Cổng Kết Nối Mục Vụ",
+      name: "Hội Thánh VN (Nền Tảng Kết Nối Mục Vụ Độc Lập)",
       url: "https://hoithanhvn.com",
       logo: {
         "@type": "ImageObject",

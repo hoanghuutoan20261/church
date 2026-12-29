@@ -82,6 +82,8 @@ export interface ChurchItem {
     description?: string;
   }[];
   isActive: boolean;
+  isVerified?: boolean;
+  isReferenceListing?: boolean;
   profileConfig?: {
     coverImageUrl?: string;
     avatarUrl?: string;
@@ -1528,6 +1530,8 @@ export default function ChurchDirectoryPage({
           {/* Footer mini links */}
           <div className="px-3 text-[11px] text-sanctuary-500 font-sans space-y-1">
             <div className="flex flex-wrap gap-2">
+              <Link href="/gioi-thieu" className="hover:underline">Giới Thiệu</Link>
+              <span>•</span>
               <Link href="/admin" className="hover:underline">Quản Trị</Link>
               <span>•</span>
               <button onClick={() => setShowRegisterModal(true)} className="hover:underline">Đăng Ký</button>

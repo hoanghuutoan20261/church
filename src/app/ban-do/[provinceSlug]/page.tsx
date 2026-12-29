@@ -23,6 +23,7 @@ import {
   formatDistanceKm,
   haversineDistanceKm,
 } from "@/lib/vietnamProvinces";
+import { isEffectivelyLive } from "@/lib/churchStatus";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { ChurchFollowButton } from "@/components/common/ChurchFollowButton";
 import {
@@ -50,19 +51,42 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  // Chống lỗi Thin Content / Doorway Pages: chỉ cho Google index tỉnh đã có >= 1 Hội Thánh thực tế
+  let inProvinceCount = 0;
+  try {
+    await connectDB();
+    const activeChurches = await Church.find({
+      isActive: true,
+      isHidden: { $ne: true },
+    })
+      .select("name address")
+      .lean();
+    inProvinceCount = activeChurches.filter(
+      (c: any) => detectChurchProvince(c.address, c.name)?.code === province.code
+    ).length;
+  } catch {
+    inProvinceCount = 0;
+  }
+
   const canonicalUrl = `${SITE_URL}${getProvincePath(province)}`;
   const title = truncateSeoText(
     `Hội Thánh Tin Lành Tại ${province.name} — Địa Chỉ & Giờ Nhóm`,
     60
   );
   const description = truncateSeoText(
-    `Danh sách Hội Thánh Tin Lành tại ${province.name} (${province.region}) và các điểm nhóm lân cận. Xem địa chỉ, giờ thờ phượng Chúa Nhật, lễ trực tuyến & chỉ đường Google Maps.`,
+    inProvinceCount > 0
+      ? `Danh bạ ${inProvinceCount} Hội Thánh Tin Lành tại ${province.name} (${province.region}). Xem địa chỉ, giờ thờ phượng Chúa Nhật, phát sóng trực tuyến & chỉ đường Google Maps.`
+      : `Tra cứu Hội Thánh Tin Lành khu vực ${province.name} (${province.region}) và các Hội Thánh lân cận đang thờ phượng trực tuyến trên Hội Thánh VN.`,
     160
   );
 
   return {
     title: { absolute: title },
     description,
+    robots:
+      inProvinceCount > 0
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
     keywords: [
       `hội thánh tin lành ${province.name}`,
       `nhà thờ tin lành ${province.name}`,
@@ -75,7 +99,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "website",
       locale: "vi_VN",
       url: canonicalUrl,
-      siteName: "Hội Thánh Tin Lành Việt Nam",
+      siteName: "Hội Thánh VN",
       title,
       description,
       images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
@@ -109,7 +133,9 @@ export default async function ProvinceChurchesPage({ params }: PageProps) {
       leadPastor: (c.profileConfig?.leadPastor || "Mục sư Quản Nhiệm") as string,
       avatarUrl: getChurchAvatar(c.name, c.slug, c.profileConfig?.avatarUrl),
       googleMapUrl: c.profileConfig?.googleMapUrl || "",
-      isLive: Boolean(c.currentService?.isLive),
+      isLive: isEffectivelyLive(c.currentService, c.updatedAt),
+      isVerified: Boolean(c.isVerified),
+      isReferenceListing: Boolean(c.isReferenceListing),
       detectedProvince: detected,
       distKm,
     };
@@ -260,6 +286,16 @@ export default async function ProvinceChurchesPage({ params }: PageProps) {
                           {c.isLive && (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">
                               ĐANG LIVE
+                            </span>
+                          )}
+                          {c.isVerified && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/35">
+                              Đã xác minh
+                            </span>
+                          )}
+                          {c.isReferenceListing && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/35">
+                              Thông tin tham khảo
                             </span>
                           )}
                         </div>

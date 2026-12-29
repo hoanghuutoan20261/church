@@ -243,7 +243,7 @@ export default async function BibleBookPage({ params, searchParams }: PageProps)
           )}
         </nav>
 
-        {/* Cross-links */}
+        {/* Cross-links & Attribution */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-sanctuary-950 border border-white/[0.08] text-xs">
           <Link
             href="/kinh-thanh"
@@ -252,13 +252,21 @@ export default async function BibleBookPage({ params, searchParams }: PageProps)
             <BookOpen className="w-4 h-4" />
             <span>Mở Kế Hoạch Đọc Kinh Thánh 1 Năm &amp; 66 Sách</span>
           </Link>
-          <Link
-            href="/thanh-ca"
-            className="inline-flex items-center gap-1.5 text-sanctuary-300 hover:text-gold-400 font-serif"
-          >
-            <Music2 className="w-4 h-4 text-gold-400" />
-            <span>Thư Viện Thánh Ca &amp; Hợp Âm →</span>
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/gioi-thieu#ban-quyen"
+              className="text-sanctuary-400 hover:text-gold-400 hover:underline"
+            >
+              Nguồn bản dịch
+            </Link>
+            <Link
+              href="/thanh-ca"
+              className="inline-flex items-center gap-1.5 text-sanctuary-300 hover:text-gold-400 font-serif"
+            >
+              <Music2 className="w-4 h-4 text-gold-400" />
+              <span>Thư Viện Thánh Ca &amp; Hợp Âm →</span>
+            </Link>
+          </div>
         </div>
       </main>
     </div>

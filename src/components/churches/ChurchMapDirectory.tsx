@@ -45,6 +45,8 @@ export interface DirectoryChurch {
     isLive?: boolean;
     viewersCount?: number;
   };
+  isVerified?: boolean;
+  isReferenceListing?: boolean;
 }
 
 interface EnrichedChurch extends DirectoryChurch {
@@ -559,9 +561,21 @@ export const ChurchMapDirectory: React.FC<{ churches: DirectoryChurch[] }> = ({
                           )}
                         </div>
 
-                        <h3 className="font-serif text-sm font-bold text-sanctuary-100 truncate">
-                          {church.name}
-                        </h3>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="font-serif text-sm font-bold text-sanctuary-100 truncate">
+                            {church.name}
+                          </h3>
+                          {church.isVerified && (
+                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 shrink-0">
+                              Đã xác minh
+                            </span>
+                          )}
+                          {church.isReferenceListing && (
+                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/35 shrink-0">
+                              Tham khảo
+                            </span>
+                          )}
+                        </div>
 
                         <p className="text-[11px] text-sanctuary-400 flex items-center gap-1 truncate mt-0.5">
                           <MapPin className="w-3 h-3 text-gold-400 shrink-0" />

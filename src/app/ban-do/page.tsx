@@ -14,6 +14,7 @@ import {
   VietnamRegion,
   detectChurchProvince,
 } from "@/lib/vietnamProvinces";
+import { isEffectivelyLive } from "@/lib/churchStatus";
 import {
   SITE_URL,
   buildBreadcrumbJsonLd,
@@ -87,10 +88,14 @@ export default async function ChurchMapPage() {
       currentService: c.currentService
         ? {
             title: c.currentService.title,
-            isLive: Boolean(c.currentService.isLive),
-            viewersCount: c.currentService.viewersCount || 0,
+            isLive: isEffectivelyLive(c.currentService, c.updatedAt),
+            viewersCount: isEffectivelyLive(c.currentService, c.updatedAt)
+              ? c.currentService.viewersCount || 0
+              : 0,
           }
         : undefined,
+      isVerified: Boolean(c.isVerified),
+      isReferenceListing: Boolean(c.isReferenceListing),
     };
   });
 
@@ -176,6 +181,7 @@ export default async function ChurchMapPage() {
                         <Link
                           key={p.code}
                           href={getProvincePath(p)}
+                          rel={count === 0 ? "nofollow" : undefined}
                           className="px-3 py-2 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-850 border border-white/[0.06] hover:border-gold-400/40 transition-colors flex items-center justify-between gap-2 text-xs"
                         >
                           <span className="text-sanctuary-100 truncate font-medium">

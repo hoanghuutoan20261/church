@@ -139,7 +139,7 @@ export const SanctuaryWaitingRoom: React.FC = () => {
             <span>Cầu Nguyện Kín</span>
           </button>
 
-          {isBankingConfigured(church.bankingConfig) && (
+          {!church.isReferenceListing && isBankingConfigured(church.bankingConfig) && (
           <button
             onClick={() => openModal("giving")}
             className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded bg-stone-850 hover:bg-stone-800 text-stone-300 border border-white/10 hover:border-[#c5a059]/40 text-[11px] sm:text-xs transition-colors cursor-pointer"

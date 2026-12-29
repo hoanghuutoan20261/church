@@ -79,6 +79,8 @@ interface ChurchItem {
   liveSchedule: string;
   isActive: boolean;
   isHidden?: boolean;
+  isVerified?: boolean;
+  isReferenceListing?: boolean;
   lockReason?: string;
   isLive?: boolean;
   viewersCount?: number;
@@ -233,6 +235,8 @@ export default function SuperAdminPage() {
     accountHolder: "",
     isActive: true,
     isHidden: false,
+    isVerified: false,
+    isReferenceListing: false,
     lockReason: "",
   });
 
@@ -608,6 +612,31 @@ export default function SuperAdminPage() {
     }
   };
 
+  // Toggle Verified badge (1-click official ownership confirmation)
+  const handleToggleChurchVerified = async (church: ChurchItem) => {
+    const nextVerified = !Boolean(church.isVerified);
+    try {
+      const res = await fetch("/api/superadmin/churches", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          churchId: church._id,
+          isVerified: nextVerified,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      showNotification(
+        nextVerified
+          ? `Đã gắn dấu Xác Minh Chính Chủ cho '${church.name}'`
+          : `Đã gỡ dấu Xác Minh của '${church.name}'`
+      );
+      loadAllData();
+    } catch (err: any) {
+      alert("Lỗi: " + err.message);
+    }
+  };
+
   // Delete Church
   const handleDeleteChurch = async (church: ChurchItem) => {
     const confirmed = confirm(
@@ -747,6 +776,8 @@ export default function SuperAdminPage() {
             liveSchedule: churchForm.liveSchedule,
             isActive: churchForm.isActive,
             isHidden: churchForm.isHidden,
+            isVerified: churchForm.isVerified,
+            isReferenceListing: churchForm.isReferenceListing,
             lockReason: churchForm.lockReason,
             profileConfig: {
               leadPastor: churchForm.leadPastor,
@@ -880,6 +911,8 @@ export default function SuperAdminPage() {
       accountHolder: sanitizeBankingConfig(church.bankingConfig).accountHolder,
       isActive: church.isActive !== false,
       isHidden: Boolean(church.isHidden),
+      isVerified: Boolean(church.isVerified),
+      isReferenceListing: Boolean(church.isReferenceListing),
       lockReason: church.lockReason || "",
     });
     setShowChurchModal(true);
@@ -1417,6 +1450,8 @@ export default function SuperAdminPage() {
                     accountHolder: "",
                     isActive: true,
                     isHidden: false,
+                    isVerified: false,
+                    isReferenceListing: false,
                     lockReason: "",
                   });
                   setShowChurchModal(true);
@@ -1496,6 +1531,8 @@ export default function SuperAdminPage() {
                       accountHolder: "",
                       isActive: true,
                       isHidden: false,
+                      isVerified: false,
+                      isReferenceListing: false,
                       lockReason: "",
                     });
                     setShowChurchModal(true);
@@ -1633,6 +1670,29 @@ export default function SuperAdminPage() {
                                   {church.lockReason}
                                 </span>
                               )}
+                              <div className="flex items-center justify-center gap-1 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleChurchVerified(church)}
+                                  className={`px-2 py-0.5 rounded-full text-[9px] font-semibold border cursor-pointer transition-colors ${
+                                    church.isVerified
+                                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                                      : "bg-sanctuary-850 text-sanctuary-400 border-white/10 hover:text-emerald-300"
+                                  }`}
+                                  title={
+                                    church.isVerified
+                                      ? "Đã xác minh chính chủ — bấm để gỡ"
+                                      : "Chưa xác minh — bấm để bật dấu Đã xác minh"
+                                  }
+                                >
+                                  {church.isVerified ? "✓ Đã xác minh" : "Chưa xác minh"}
+                                </button>
+                                {church.isReferenceListing && (
+                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35">
+                                    Tham khảo
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </td>
 
@@ -2170,6 +2230,7 @@ export default function SuperAdminPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredFeedbacks.map((fb) => {
                   const categoryLabel: Record<string, string> = {
+                    claim_church: "🛡️ Xác minh quản trị Hội Thánh",
                     suggestion: "💡 Đề xuất tính năng",
                     ui_ux: "🎨 Giao diện & Trải nghiệm",
                     bug: "🛠️ Báo lỗi kỹ thuật",
@@ -2801,6 +2862,50 @@ export default function SuperAdminPage() {
                 <span className="font-serif font-bold text-gold-400 text-[11px] uppercase block">
                   Quyền Hiển Thị & Trạng Thái
                 </span>
+
+                <label htmlFor="isVerifiedCheck" className="flex items-start gap-2 text-white text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="isVerifiedCheck"
+                    checked={churchForm.isVerified}
+                    onChange={(e) =>
+                      setChurchForm({
+                        ...churchForm,
+                        isVerified: e.target.checked,
+                        isReferenceListing: e.target.checked ? false : churchForm.isReferenceListing,
+                      })
+                    }
+                    className="rounded text-emerald-400 mt-0.5"
+                  />
+                  <span>
+                    <strong className="text-emerald-300">Đã xác minh chính chủ (Verified)</strong>
+                    <span className="block text-[11px] text-sanctuary-400">
+                      Hiển thị huy hiệu xanh xác thực tài khoản Hội Thánh trên Tường, Bản đồ và khung VietQR.
+                    </span>
+                  </span>
+                </label>
+
+                <label htmlFor="isReferenceCheck" className="flex items-start gap-2 text-white text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="isReferenceCheck"
+                    checked={churchForm.isReferenceListing}
+                    onChange={(e) =>
+                      setChurchForm({
+                        ...churchForm,
+                        isReferenceListing: e.target.checked,
+                        isVerified: e.target.checked ? false : churchForm.isVerified,
+                      })
+                    }
+                    className="rounded text-amber-400 mt-0.5"
+                  />
+                  <span>
+                    <strong className="text-amber-300">Thông tin tham khảo (Seed &amp; Claim)</strong>
+                    <span className="block text-[11px] text-sanctuary-400">
+                      Dùng cho điểm nhóm thêm từ danh bạ công khai: tự ẩn nút Dâng Hiến VietQR và hiện nút &ldquo;Tôi là quản trị Hội Thánh này&rdquo;.
+                    </span>
+                  </span>
+                </label>
 
                 <label htmlFor="isHiddenCheck" className="flex items-start gap-2 text-white text-xs cursor-pointer">
                   <input

@@ -422,17 +422,17 @@ export const ScriptureCardModal: React.FC<ScriptureCardModalProps> = ({
       ctx.letterSpacing = "3px";
       ctx.fillText(refText, W / 2, refY);
 
-      // 8. Footer Watermark & Branding
+      // 8. Footer Watermark & Branding (subtle hoithanhvn.com brand watermark for Zalo/Facebook shares)
       const footerY = H - (isStory ? 140 : 80);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-      ctx.font = "bold 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.font = "bold 17px 'Plus Jakarta Sans', sans-serif";
       ctx.letterSpacing = "3px";
-      ctx.fillText(`NỀN TẢNG THỜ PHƯỢNG TRỰC TUYẾN • ${churchName.toUpperCase()}`, W / 2, footerY);
+      ctx.fillText(`HOITHANHVN.COM • ${churchName.toUpperCase()}`, W / 2, footerY);
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
       ctx.font = "13px 'Plus Jakarta Sans', sans-serif";
-      ctx.letterSpacing = "1px";
-      ctx.fillText("Nuôi dưỡng tâm linh • Chia sẻ phước hạnh mỗi ngày", W / 2, footerY + 26);
+      ctx.letterSpacing = "1.5px";
+      ctx.fillText("hoithanhvn.com — Đọc Kinh Thánh, Thánh Ca & Thờ Phượng Trực Tuyến", W / 2, footerY + 26);
     };
 
     img.onload = () => {

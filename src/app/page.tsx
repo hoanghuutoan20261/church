@@ -7,7 +7,9 @@ import { Post } from "@/models/Post";
 import { DailyVerse } from "@/models/DailyVerse";
 import { getAutoDailyVerse, formatDateToISO } from "@/lib/defaultDailyVerses";
 import { getChurchAvatar } from "@/lib/churchAvatar";
-import { sanitizeBankingConfig } from "@/lib/vietnamBanks";
+import { EMPTY_BANKING_CONFIG, sanitizeBankingConfig } from "@/lib/vietnamBanks";
+import { isEffectivelyLive } from "@/lib/churchStatus";
+import { detectChurchProvince, VIETNAM_PROVINCES } from "@/lib/vietnamProvinces";
 import {
   SITE_URL,
   buildFaqJsonLd,
@@ -17,7 +19,6 @@ import {
 } from "@/lib/seo";
 import { BIBLE_BOOKS } from "@/data/bibleBooks";
 import { HYMNS_DATABASE } from "@/data/hymnsDataset";
-import { VIETNAM_PROVINCES } from "@/lib/vietnamProvinces";
 import HomeClient, {
   ChurchItem,
   DailyVerseData,
@@ -29,10 +30,10 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+    absolute: "Hội Thánh VN — Cổng Kết Nối & Thờ Phượng Trực Tuyến Tin Lành",
   },
   description:
-    "Cổng kết nối các Hội Thánh Tin Lành Việt Nam: xem lễ thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca có hợp âm & bản đồ Hội Thánh gần bạn.",
+    "Nền tảng công nghệ độc lập kết nối các Hội Thánh Tin Lành tại Việt Nam: thờ phượng Chúa Nhật trực tuyến, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca & Hợp Âm.",
   alternates: {
     canonical: SITE_URL,
   },
@@ -40,16 +41,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "vi_VN",
     url: SITE_URL,
-    siteName: "Hội Thánh Tin Lành Việt Nam",
-    title: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+    siteName: "Hội Thánh VN",
+    title: "Hội Thánh VN — Cổng Kết Nối & Thờ Phượng Trực Tuyến Tin Lành",
     description:
-      "Xem lễ thờ phượng Chúa Nhật trực tuyến miễn phí, bài giảng video, đọc Kinh Thánh 1 năm, Thánh Ca & Hợp Âm và tìm Hội Thánh Tin Lành gần bạn trên bản đồ 63 tỉnh thành.",
+      "Thờ phượng Chúa Nhật trực tuyến miễn phí, video bài giảng, đọc Kinh Thánh 66 sách, Thánh Ca & Hợp Âm và tìm Hội Thánh Tin Lành gần bạn.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Hội Thánh Tin Lành Việt Nam — Thờ Phượng Trực Tuyến",
+        alt: "Hội Thánh VN — Cổng Kết Nối & Thờ Phượng Trực Tuyến Tin Lành",
       },
     ],
   },
@@ -168,11 +169,17 @@ export default async function HomePage() {
               speakerTitle: c.currentService.speakerTitle || "Diễn giả",
               scriptureReference: c.currentService.scriptureReference || "",
               welcomeMessage: c.currentService.welcomeMessage || "",
-              isLive: Boolean(c.currentService.isLive),
-              viewersCount: c.currentService.viewersCount || 0,
+              isLive: isEffectivelyLive(c.currentService, c.updatedAt),
+              viewersCount: isEffectivelyLive(c.currentService, c.updatedAt)
+                ? c.currentService.viewersCount || 0
+                : 0,
             }
           : undefined,
-        bankingConfig: sanitizeBankingConfig(c.bankingConfig),
+        bankingConfig: c.isReferenceListing
+          ? EMPTY_BANKING_CONFIG
+          : sanitizeBankingConfig(c.bankingConfig),
+        isVerified: Boolean(c.isVerified),
+        isReferenceListing: Boolean(c.isReferenceListing),
       };
     });
 
@@ -245,8 +252,14 @@ export default async function HomePage() {
 
   const jsonLdFaq = buildFaqJsonLd(HOME_FAQS);
 
+  // Chỉ gắn link footer tới các tỉnh thực sự có Hội Thánh (tránh truyền link về trang noindex trống)
+  const activeProvinceCodes = new Set<string>();
+  for (const ch of initialChurches) {
+    const prov = detectChurchProvince(ch.address, ch.name);
+    if (prov) activeProvinceCodes.add(prov.code);
+  }
   const featuredProvinces = VIETNAM_PROVINCES.filter((p) =>
-    ["HCM", "HN", "LD", "DN", "CT", "HP", "DNI", "KH", "BDG", "DL"].includes(p.code)
+    activeProvinceCodes.has(p.code)
   );
   const featuredBooks = BIBLE_BOOKS.filter((b) =>
     ["GEN", "PSA", "PRO", "MAT", "JHN", "ROM", "REV"].includes(b.id)
@@ -277,13 +290,19 @@ export default async function HomePage() {
           <div className="space-y-2.5">
             <h2 className="font-serif font-bold text-sm text-gold-400 flex items-center gap-1.5">
               <Radio className="w-4 h-4" />
-              <span>Hội Thánh Tin Lành Việt Nam</span>
+              <span>Hội Thánh VN (hoithanhvn.com)</span>
             </h2>
             <p className="text-sanctuary-400 leading-relaxed">
-              Cổng kết nối mục vụ, phòng thờ phượng Chúa Nhật trực tuyến, kho bài giảng
-              video, Kinh Thánh 66 sách và bản đồ các Hội Thánh Tin Lành trên toàn quốc.
+              Nền tảng công nghệ độc lập, miễn phí hỗ trợ các Hội Thánh Tin Lành thuộc mọi
+              hệ phái tại Việt Nam thờ phượng trực tuyến, học Kinh Thánh và kết nối mục vụ.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
+              <Link
+                href="/gioi-thieu"
+                className="px-2.5 py-1 rounded-lg bg-sanctuary-900 border border-gold-400/30 text-gold-400 hover:bg-sanctuary-850 transition-colors font-medium"
+              >
+                Giới Thiệu &amp; Minh Bạch
+              </Link>
               <Link
                 href="/ban-do"
                 className="px-2.5 py-1 rounded-lg bg-sanctuary-900 border border-white/[0.08] text-sanctuary-200 hover:text-gold-400 transition-colors"
@@ -294,7 +313,7 @@ export default async function HomePage() {
                 href="/kinh-thanh"
                 className="px-2.5 py-1 rounded-lg bg-sanctuary-900 border border-white/[0.08] text-sanctuary-200 hover:text-gold-400 transition-colors"
               >
-                Kinh Thánh 1 Năm
+                Kinh Thánh 66 Sách
               </Link>
               <Link
                 href="/thanh-ca"
@@ -309,7 +328,7 @@ export default async function HomePage() {
           <div className="space-y-2.5">
             <h3 className="font-serif font-bold text-sm text-sanctuary-100 flex items-center gap-1.5">
               <Compass className="w-4 h-4 text-gold-400" />
-              <span>Hội Thánh Theo Tỉnh / Thành</span>
+              <span>Khu Vực Đã Kết Nối</span>
             </h3>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sanctuary-400">
               {featuredProvinces.map((p) => (
@@ -327,7 +346,7 @@ export default async function HomePage() {
               href="/ban-do"
               className="inline-block text-gold-400 hover:underline font-medium pt-0.5"
             >
-              Xem đủ 63 Tỉnh / Thành →
+              Mở Bản Đồ Tìm Hội Thánh Gần Tôi →
             </Link>
           </div>
 

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useWorship } from "@/context/WorshipContext";
-import { X, Copy, Check, Landmark } from "lucide-react";
+import { X, Copy, Check, Landmark, ShieldCheck, ShieldAlert } from "lucide-react";
 import {
   buildTransferContent,
   buildVietQrImageUrl,
@@ -17,9 +18,9 @@ export const GivingModal: React.FC = () => {
   if (activeModal !== "giving") return null;
 
   const banking = church?.bankingConfig;
-  const configured = isBankingConfigured(banking);
+  const configured = !church?.isReferenceListing && isBankingConfigured(banking);
 
-  // Hội Thánh chưa cài đặt tài khoản dâng hiến → không hiển thị ngân hàng mặc định
+  // Hội Thánh chưa cài đặt hoặc là điểm nhóm tham khảo → không hiển thị ngân hàng mặc định
   if (!configured || !banking) {
     return (
       <div
@@ -203,11 +204,45 @@ export const GivingModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Pastoral Assurance Note */}
-        <p className="text-[11px] text-sanctuary-400 leading-relaxed text-center font-sans">
-          Mọi sự dâng hiến đều được quản nhiệm và sử dụng vì mục đích thờ phượng, truyền
-          giáo và công tác thiện nguyện của {church.name}.
-        </p>
+        {/* Financial Transparency & Verification Callout */}
+        <div
+          className={`p-3 rounded-lg border text-[11px] leading-relaxed font-sans space-y-1.5 ${
+            church.isVerified
+              ? "bg-emerald-500/10 border-emerald-500/30 text-sanctuary-200"
+              : "bg-amber-500/10 border-amber-500/30 text-sanctuary-200"
+          }`}
+        >
+          <div className="flex items-center gap-1.5 font-semibold">
+            {church.isVerified ? (
+              <>
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="text-emerald-400">
+                  Hội Thánh đã xác minh chính chủ trên Hội Thánh VN
+                </span>
+              </>
+            ) : (
+              <>
+                <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="text-amber-400">
+                  Tài khoản do Ban Quản Trị Hội Thánh tự cung cấp
+                </span>
+              </>
+            )}
+          </div>
+          <p className="text-sanctuary-300">
+            <strong>hoithanhvn.com</strong> là nền tảng công nghệ độc lập,{" "}
+            <strong>không thu hộ và không giữ tiền</strong>. Khoản dâng hiến được chuyển
+            trực tiếp tới số tài khoản trên — quý vị vui lòng đối chiếu đúng tên chủ tài
+            khoản với {church.name} trước khi xác nhận.{" "}
+            <Link
+              href="/gioi-thieu#tai-chinh"
+              onClick={closeModal}
+              className="text-gold-400 hover:underline font-medium"
+            >
+              Xem cam kết minh bạch
+            </Link>
+          </p>
+        </div>
 
         {/* Confirmation Button */}
         <div className="pt-1 text-center">

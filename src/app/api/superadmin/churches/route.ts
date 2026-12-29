@@ -81,6 +81,8 @@ export async function POST(req: NextRequest) {
       accountHolder,
       isActive = true,
       isHidden = false,
+      isVerified = false,
+      isReferenceListing = false,
       lockReason = "",
     } = body;
 
@@ -133,6 +135,8 @@ export async function POST(req: NextRequest) {
       liveSchedule: liveSchedule.trim(),
       isActive: Boolean(isActive),
       isHidden: Boolean(isHidden),
+      isVerified: Boolean(isVerified) && !Boolean(isReferenceListing),
+      isReferenceListing: Boolean(isReferenceListing),
       lockReason: typeof lockReason === "string" ? lockReason.trim() : "",
       themeConfig: {
         accentColor: "#c5a059",
@@ -221,6 +225,14 @@ export async function PUT(req: NextRequest) {
     }
     if (updates.isHidden !== undefined) {
       church.isHidden = Boolean(updates.isHidden);
+    }
+    if (updates.isVerified !== undefined) {
+      church.isVerified = Boolean(updates.isVerified);
+      if (church.isVerified) church.isReferenceListing = false;
+    }
+    if (updates.isReferenceListing !== undefined) {
+      church.isReferenceListing = Boolean(updates.isReferenceListing);
+      if (church.isReferenceListing) church.isVerified = false;
     }
     if (updates.lockReason !== undefined) {
       church.lockReason = String(updates.lockReason || "").trim();

@@ -26,6 +26,7 @@ export interface ICurrentService {
   scriptureReference: string;
   welcomeMessage: string;
   isLive: boolean;
+  liveStartedAt?: Date | null;
   viewersCount: number;
   stages?: IServiceStage[];
 }
@@ -92,6 +93,8 @@ export interface IChurch extends Document {
   worshipSchedules?: IWorshipScheduleItem[];
   isActive: boolean;
   isHidden?: boolean;
+  isVerified?: boolean;
+  isReferenceListing?: boolean;
   lockReason?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -255,6 +258,10 @@ const ChurchSchema = new Schema<IChurch>(
         type: Boolean,
         default: false,
       },
+      liveStartedAt: {
+        type: Date,
+        default: null,
+      },
       viewersCount: {
         type: Number,
         default: 0,
@@ -347,6 +354,16 @@ const ChurchSchema = new Schema<IChurch>(
       default: false,
       index: true,
     },
+    isVerified: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    isReferenceListing: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
     lockReason: {
       type: String,
       default: "",
@@ -362,7 +379,10 @@ const ChurchSchema = new Schema<IChurch>(
 if (
   mongoose.models.Church &&
   (!mongoose.models.Church.schema.path("currentService.stages") ||
-    !mongoose.models.Church.schema.path("isHidden"))
+    !mongoose.models.Church.schema.path("isHidden") ||
+    !mongoose.models.Church.schema.path("isVerified") ||
+    !mongoose.models.Church.schema.path("isReferenceListing") ||
+    !mongoose.models.Church.schema.path("currentService.liveStartedAt"))
 ) {
   delete mongoose.models.Church;
 }
